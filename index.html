@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zaman Yolcusu Mühendis: Orantı Paradoksu (7. Sınıf)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Modern Sans-Serif (Nunito) ve Dönem Başlık Fontları (Cinzel, Cormorant Garamond, Orbitron) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@600;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       DÖNEMSEL RENK PALETLERİ VE TEMA DEĞİŞKENLERİ
+       ===================================================================== */
+    :root {
+      --bg-base: #160e04;
+      --bg-grad: #332008;
+      --card-bg: rgba(32, 21, 8, 0.92);
+      --accent: #f59e0b;
+      --accent-2: #2563eb;
+      --accent-glow: rgba(245, 158, 11, 0.5);
+      --accent-light: #fde047;
+      --text-main: #fffbeb;
+      --text-muted: #e5cfa3;
+      --border-color: rgba(245, 158, 11, 0.52);
+      --font-body: 'Nunito', sans-serif;
+      --font-display: 'Cinzel', serif;
+    }
+
+    /* 1. ÇAĞ: ANTİK MISIR (Çöl Altını + Lapis Lazuli + Kum Taşı) */
+    body.era-egypt {
+      --bg-base: #160e04;
+      --bg-grad: #332008;
+      --card-bg: rgba(32, 21, 8, 0.92);
+      --accent: #f59e0b;
+      --accent-2: #2563eb;
+      --accent-glow: rgba(245, 158, 11, 0.5);
+      --accent-light: #fde047;
+      --text-main: #fffbeb;
+      --text-muted: #e5cfa3;
+      --border-color: rgba(245, 158, 11, 0.52);
+      --font-display: 'Cinzel', serif;
+    }
+
+    /* 2. ÇAĞ: RÖNESANS 1505 (Parşömen Kremi + Sepya Mürekkep + Bordo & Antik Bronz) */
+    body.era-renaissance {
+      --bg-base: #f2e6d0;
+      --bg-grad: #dfd0b4;
+      --card-bg: rgba(250, 242, 226, 0.95);
+      --accent: #881337;
+      --accent-2: #92400e;
+      --accent-glow: rgba(136, 19, 55, 0.25);
+      --accent-light: #7c2d12;
+      --text-main: #291d12;
+      --text-muted: #5c4632;
+      --border-color: rgba(146, 64, 14, 0.45);
+      --font-display: 'Cormorant Garamond', serif;
+    }
+
+    /* 3. ÇAĞ: 2150 GELECEK (Derin Uzay Laciverti + Neon Cyan + Kuantum Moru) */
+    body.era-future {
+      --bg-base: #030712;
+      --bg-grad: #11183c;
+      --card-bg: rgba(9, 17, 38, 0.91);
+      --accent: #06b6d4;
+      --accent-2: #a855f7;
+      --accent-glow: rgba(6, 182, 212, 0.55);
+      --accent-light: #67e8f9;
+      --text-main: #ecfeff;
+      --text-muted: #94a3b8;
+      --border-color: rgba(34, 211, 238, 0.45);
+      --font-display: 'Orbitron', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-body);
+      background: radial-gradient(circle at top, var(--bg-grad), var(--bg-base) 80%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.8s ease, color 0.5s ease;
+    }
+
+    /* Tam Ekran Dönemsel SVG Arka Plan Katmanı */
+    .era-bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      overflow: hidden;
+    }
+
+    body.era-egypt #bgEgypt,
+    body.era-renaissance #bgRenaissance,
+    body.era-future #bgFuture {
+      opacity: 1;
+    }
+
+    .theme-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-color);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.28), 0 0 25px var(--accent-glow);
+      transition: background 0.6s ease, border-color 0.6s ease;
+    }
+
+    .font-display-era {
+      font-family: var(--font-display);
+      color: var(--accent-light);
+      text-shadow: 0 2px 10px var(--accent-glow);
+    }
+
+    .accent-text { color: var(--accent-light); }
+    .muted-text { color: var(--text-muted); }
+
+    .btn-era-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      box-shadow: 0 6px 20px var(--accent-glow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-era-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px var(--accent-glow);
+    }
+
+    .screen { display: none; animation: fadeInScale 0.4s ease; }
+    .screen.active { display: block; }
+
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .shake-anim { animation: shake 0.45s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    /* Zorluk Rozetleri */
+    .diff-badge-easy {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid #10b981;
+      color: #34d399;
+    }
+    body.era-renaissance .diff-badge-easy { color: #065f46; }
+
+    .diff-badge-medium {
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid #f59e0b;
+      color: #fbbf24;
+    }
+    body.era-renaissance .diff-badge-medium { color: #92400e; }
+
+    .diff-badge-hard {
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid #ef4444;
+      color: #f87171;
+    }
+    body.era-renaissance .diff-badge-hard { color: #991b1b; }
+
+    /* Dişli Seçim Kartı */
+    .gear-option {
+      border: 2px solid var(--border-color);
+      background: rgba(146, 64, 14, 0.12);
+      transition: all 0.22s ease;
+    }
+    .gear-option:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .gear-option.selected {
+      background: rgba(136, 19, 55, 0.28);
+      border-color: var(--accent);
+      box-shadow: 0 0 16px var(--accent-glow);
+      transform: scale(1.06);
+    }
+
+    /* Kuantum Enerji Hücresi / Tuş Takımı */
+    .q-cell {
+      border: 1.5px solid rgba(34, 211, 238, 0.45);
+      background: rgba(6, 182, 212, 0.14);
+      transition: all 0.18s ease;
+    }
+    .q-cell:hover {
+      background: rgba(6, 182, 212, 0.35);
+      transform: scale(1.04);
+    }
+
+    /* Dikey Hidrolik Tüp Sürgüsü */
+    .tube-track {
+      position: relative;
+      width: 64px;
+      height: 170px;
+      border-radius: 999px;
+      border: 3px solid var(--accent);
+      background: rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+    .tube-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, var(--accent), var(--accent-2));
+      transition: height 0.08s linear;
+    }
+  </style>
+</head>
+<body class="era-egypt">
+
+  <!-- 1. ARKA PLAN KATMANI: ANTİK MISIR HİYEROGLİFLERİ, ANKH VE PİRAMİTLER -->
+  <div id="bgEgypt" class="era-bg-layer">
+    <svg class="w-full h-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="hieroglyphPattern" width="240" height="240" patternUnits="userSpaceOnUse">
+          <g stroke="#f59e0b" stroke-width="2.2" fill="none" opacity="0.16">
+            <ellipse cx="45" cy="42" rx="12" ry="16"/>
+            <line x1="45" y1="58" x2="45" y2="96"/>
+            <line x1="27" y1="68" x2="63" y2="68"/>
+          </g>
+          <g stroke="#3b82f6" stroke-width="2" fill="none" opacity="0.18">
+            <path d="M130 50 Q160 28 190 50 Q160 70 130 50 Z"/>
+            <circle cx="160" cy="49" r="7" fill="#f59e0b"/>
+            <path d="M160 58 L152 76 L168 82"/>
+          </g>
+          <g stroke="#fbbf24" stroke-width="1.8" fill="none" opacity="0.14">
+            <circle cx="120" cy="165" r="14"/>
+            <path d="M102 165 L55 152 L65 174 L102 170"/>
+            <path d="M138 165 L185 152 L175 174 L138 170"/>
+          </g>
+          <path d="M20 130 Q35 120 50 130 T80 130 M20 142 Q35 132 50 142 T80 142" stroke="#f59e0b" stroke-width="1.8" fill="none" opacity="0.15"/>
+          <rect x="195" y="120" width="26" height="75" rx="13" stroke="#f59e0b" stroke-width="1.8" fill="none" opacity="0.14"/>
+        </pattern>
+      </defs>
+      <rect width="1440" height="900" fill="url(#hieroglyphPattern)"/>
+      <polygon points="120,900 420,440 720,900" fill="#78350f" opacity="0.24"/>
+      <polygon points="420,440 720,900 540,900" fill="#451a03" opacity="0.28"/>
+      <polygon points="640,900 980,380 1320,900" fill="#92400e" opacity="0.22"/>
+    </svg>
+  </div>
+
+  <!-- 2. ARKA PLAN KATMANI: RÖNESANS DA VİNCİ ESKİZ DEFTERİ & VITRUVIUS -->
+  <div id="bgRenaissance" class="era-bg-layer">
+    <svg class="w-full h-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="parchmentGrid" width="120" height="120" patternUnits="userSpaceOnUse">
+          <path d="M 120 0 L 0 0 0 120" fill="none" stroke="#92400e" stroke-width="0.8" opacity="0.12"/>
+        </pattern>
+      </defs>
+      <rect width="1440" height="900" fill="url(#parchmentGrid)"/>
+      <g stroke="#7c2d12" stroke-width="2" fill="none" opacity="0.15">
+        <circle cx="260" cy="450" r="210"/>
+        <rect x="85" y="275" width="350" height="350"/>
+        <line x1="85" y1="275" x2="435" y2="625"/>
+        <line x1="435" y1="275" x2="85" y2="625"/>
+      </g>
+      <g stroke="#881337" stroke-width="2.2" fill="none" opacity="0.15">
+        <circle cx="1160" cy="360" r="160"/>
+        <circle cx="1160" cy="360" r="98"/>
+        <circle cx="1160" cy="360" r="61"/>
+        <path d="M1160 200 A160 160 0 0 1 1320 360 A98 98 0 0 1 1222 458 A61 61 0 0 1 1161 397"/>
+      </g>
+      <path d="M520 760 Q720 620 920 760 M600 760 L720 675 L840 760" stroke="#78350f" stroke-width="1.8" stroke-dasharray="6,5" fill="none" opacity="0.16"/>
+    </svg>
+  </div>
+
+  <!-- 3. ARKA PLAN KATMANI: 2150 GELECEK KUANTUM DEVRELERİ -->
+  <div id="bgFuture" class="era-bg-layer">
+    <svg class="w-full h-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="cyberCircuit" width="200" height="200" patternUnits="userSpaceOnUse">
+          <path d="M20 0 V60 L50 90 H140 L170 60 V0 M0 150 H80 L110 180 H200" stroke="#06b6d4" stroke-width="1.4" fill="none" opacity="0.16"/>
+          <circle cx="50" cy="90" r="4" fill="#a855f7" opacity="0.3"/>
+          <circle cx="140" cy="90" r="4" fill="#06b6d4" opacity="0.3"/>
+        </pattern>
+      </defs>
+      <rect width="1440" height="900" fill="url(#cyberCircuit)"/>
+      <g stroke="#a855f7" stroke-width="1.5" fill="none" opacity="0.18">
+        <circle cx="720" cy="450" r="340" stroke-dasharray="18 10"/>
+        <circle cx="720" cy="450" r="240" stroke-dasharray="6 8"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="relative z-10 max-w-4xl mx-auto p-3 sm:p-5 min-h-screen flex flex-col justify-between">
+    <!-- Üst Kontrol Çubuğu -->
+    <header class="theme-card rounded-2xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="font-display-era text-sm sm:text-base font-extrabold tracking-wide flex items-center gap-2">
+        <span>⏳</span>
+        <span>ZAMAN YOLCUSU MÜHENDİS: ORANTI PARADOKSU</span>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <div class="hidden sm:flex items-center gap-1.5 bg-black/20 px-2.5 py-1 rounded-xl border" style="border-color: var(--border-color);">
+          <span class="text-xs muted-text font-bold">Ses:</span>
+          <input type="range" id="volumeSlider" class="w-16 h-1.5 cursor-pointer" min="0" max="100" value="75" title="Müzik Ses Seviyesi" />
+        </div>
+        <button id="toggleMusicBtn" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer flex items-center gap-1.5 bg-white/10 hover:opacity-90" style="border-color: var(--border-color);">
+          <span id="musicIcon">🔇</span>
+          <span id="musicLabel">Stüdyo Müziği Kapalı</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. GİRİŞ EKRANI -->
+    <section id="introScreen" class="screen active theme-card rounded-3xl p-5 sm:p-8">
+      <span class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold border mb-3 bg-white/10 accent-text" style="border-color: var(--accent);">
+        7. Sınıf Matematik • Türkiye Yüzyılı Maarif Modeli • MAT.7.1.5 • MAT.7.1.6 • MAT.7.1.7
+      </span>
+      <h1 class="font-display-era text-2xl sm:text-4xl font-extrabold leading-tight mb-4">
+        Zaman Makinesi Arızalandı! Çağlar Arası Onarım Başlıyor
+      </h1>
+
+      <div class="bg-black/20 border-l-4 p-4 sm:p-5 rounded-xl leading-relaxed text-sm sm:text-base mb-5" style="border-color: var(--accent);">
+        <strong class="accent-text text-base sm:text-lg block mb-1">Nasıl Oynanır?</strong>
+        Genç bir zaman mühendisi olarak geliştirdiğin kuantum zaman makinesini test ederken <strong>"Orantı Çekirdeği"</strong> aşırı yüklendi ve tarihin üç farklı dönemine savruldun! 2026 yılına geri dönebilmek için <strong>Antik Mısır</strong>, <strong>Rönesans (1505)</strong> ve <strong>2150 Gelecek</strong> çağlarındaki bozulan sistemleri oran ve orantı hesaplamalarıyla onarmalısın. Her çağda karşına 30 soruluk geniş havuzdan <strong>kolaydan zora (2 Kolay → 2 Orta → 1 Zor)</strong> sıralanan <strong>5 somut mühendislik görevi</strong> çıkacak ve <strong>5 farklı yaratıcı mekanik</strong> (Tapınak Ağırlık Terazisi, Döner Güneş Kadranı, Da Vinci Dişli Montajı, Hidrolik Sıvı Tüpü, Kuantum Enerji Matrisi/Terminali) kullanacaksın. Her doğru çözüm makineyi <strong>%20</strong> tamir eder ve <strong>+20 puan</strong> kazandırır; yanlış hamlede ise <strong>3 Enerji Hücrenden</strong> biri tükenir ve <strong>aynı çağ ve aynı zorluk seviyesinden yeni bir görev</strong> gelir. Bu yeni görevin en başında o dönemin bilim insanından (<strong>Ahmes</strong>, <strong>Leonardo da Vinci</strong> veya <strong>Ord. Prof. Dr. Cahit Arf</strong>) otomatik bir stratejik ipucu kutusu yer alır.
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-6">
+        <div class="bg-white/5 border rounded-2xl p-4" style="border-color: var(--border-color);">
+          <h4 class="font-bold accent-text text-base mb-1">1. Çağ: Antik Mısır (M.Ö. 2500)</h4>
+          <p class="text-xs sm:text-sm muted-text leading-snug">
+            <strong>Kazanım:</strong> MAT.7.1.5<br />
+            <strong>Rehber:</strong> Matematikçi Ahmes<br />
+            <strong>Akış:</strong> Birim oran → Parça-bütün → Kaynak karşılaştırma (30 soru)
+          </p>
+        </div>
+        <div class="bg-white/5 border rounded-2xl p-4" style="border-color: var(--border-color);">
+          <h4 class="font-bold accent-text text-base mb-1">2. Çağ: Rönesans (1505)</h4>
+          <p class="text-xs sm:text-sm muted-text leading-snug">
+            <strong>Kazanım:</strong> MAT.7.1.6<br />
+            <strong>Rehber:</strong> Leonardo da Vinci<br />
+            <strong>Akış:</strong> Orantı sabiti → Ölçek/karışım → Mekanik dişli (30 soru)
+          </p>
+        </div>
+        <div class="bg-white/5 border rounded-2xl p-4" style="border-color: var(--border-color);">
+          <h4 class="font-bold accent-text text-base mb-1">3. Çağ: Gelecek (2150 Yılı)</h4>
+          <p class="text-xs sm:text-sm muted-text leading-snug">
+            <strong>Kazanım:</strong> MAT.7.1.7<br />
+            <strong>Rehber:</strong> Ord. Prof. Dr. Cahit Arf<br />
+            <strong>Akış:</strong> Hız-zaman → Robot/erzak → Doğru/ters ayrımı (30 soru)
+          </p>
+        </div>
+      </div>
+
+      <button id="startGameBtn" class="btn-era-primary w-full py-4 px-6 rounded-2xl font-black text-base sm:text-lg cursor-pointer flex items-center justify-center gap-2.5">
+        <span>🚀</span>
+        <span>Zaman Yolculuğunu ve Dönem Müziğini Başlat</span>
+      </button>
+    </section>
+
+    <!-- 2. OYUN EKRANI -->
+    <section id="gameScreen" class="screen theme-card rounded-3xl p-4 sm:p-7">
+      <!-- Durum Göstergeleri (HUD) -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mb-4">
+        <div class="bg-black/20 border rounded-2xl p-3" style="border-color: var(--border-color);">
+          <span class="block text-[11px] uppercase tracking-wider muted-text font-bold">Zaman Dilimi</span>
+          <span id="hudEraName" class="font-extrabold text-sm sm:text-base accent-text">Antik Mısır</span>
+        </div>
+        <div class="bg-black/20 border rounded-2xl p-3" style="border-color: var(--border-color);">
+          <span class="block text-[11px] uppercase tracking-wider muted-text font-bold">Görev İlerlemesi</span>
+          <span id="hudQuestionCount" class="font-extrabold text-sm sm:text-base accent-text">Görev 1 / 5</span>
+        </div>
+        <div class="bg-black/20 border rounded-2xl p-3" style="border-color: var(--border-color);">
+          <span class="block text-[11px] uppercase tracking-wider muted-text font-bold">Makine Tamiri</span>
+          <div class="flex items-center justify-between">
+            <span id="hudRepairText" class="font-extrabold text-sm sm:text-base accent-text">%0</span>
+          </div>
+          <div class="w-full h-2.5 bg-black/25 rounded-full overflow-hidden mt-1">
+            <div id="hudRepairBar" class="h-full w-0 rounded-full transition-all duration-500" style="background: linear-gradient(90deg, var(--accent), #10b981);"></div>
+          </div>
+        </div>
+        <div class="bg-black/20 border rounded-2xl p-3" style="border-color: var(--border-color);">
+          <span class="block text-[11px] uppercase tracking-wider muted-text font-bold">Enerji & Puan</span>
+          <div class="flex items-center justify-between mt-0.5">
+            <div id="hudEnergy" class="flex gap-1 text-base sm:text-lg">⚡⚡⚡</div>
+            <span id="hudScore" class="font-extrabold text-sm sm:text-base accent-text">0 P</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dinamik HTML5 Canvas Sahne Animasyonu -->
+      <div class="relative h-40 sm:h-48 rounded-2xl border bg-slate-950/85 mb-4 overflow-hidden shadow-inner" style="border-color: var(--border-color);">
+        <canvas id="sceneCanvas" class="w-full h-full block"></canvas>
+        <div id="sceneCaption" class="absolute bottom-2 left-0 right-0 text-center text-[11px] sm:text-xs font-extrabold tracking-wide px-2 pointer-events-none text-amber-200 drop-shadow">
+          SAHNE YÜKLENİYOR...
+        </div>
+      </div>
+
+      <!-- Kazanım Etiketi + Zorluk Rozeti -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div id="missionOutcomeTag" class="text-xs font-extrabold uppercase tracking-wide" style="color: var(--accent);">
+          Türkiye Yüzyılı Maarif Modeli • MAT.7.1.5
+        </div>
+        <span id="difficultyBadge" class="px-3 py-0.5 rounded-full text-xs font-black uppercase tracking-wider diff-badge-easy">
+          Kolay Seviye
+        </span>
+      </div>
+
+      <!-- Soru Metni -->
+      <div id="questionText" class="text-base sm:text-lg font-bold leading-relaxed mb-4">
+        Soru yükleniyor...
+      </div>
+
+      <!-- Bilim İnsanı Portreli Otomatik İpucu Kutusu (Yanlış cevaptan sonra yeni görevde görünür) -->
+      <div id="hintBox" class="hidden mb-4 p-4 rounded-2xl border-2 border-dashed bg-black/25 text-sm leading-relaxed" style="border-color: var(--accent);"></div>
+
+      <!-- 5 Farklı Yaratıcı Etkileşimli Oyun Mekaniği Alanı -->
+      <div id="interactiveZone" class="bg-black/15 border rounded-2xl p-4 sm:p-5 mb-4" style="border-color: var(--border-color);"></div>
+
+      <!-- Kontrol Butonları (Ayrı İpucu Al butonu yoktur) -->
+      <div class="flex flex-wrap gap-3 items-center justify-between">
+        <button id="submitAnswerBtn" class="btn-era-primary flex-1 min-w-[200px] py-3 px-5 rounded-xl font-black text-sm sm:text-base cursor-pointer">
+          ⚙️ Sistemi Çalıştır ve Kontrol Et
+        </button>
+        <button id="nextQuestionBtn" class="btn-era-primary flex-1 min-w-[200px] py-3 px-5 rounded-xl font-black text-sm sm:text-base cursor-pointer hidden">
+          ➡️ Sonraki Göreve Geç
+        </button>
+      </div>
+
+      <!-- Geri Bildirim Kutusu -->
+      <div id="feedbackBox" class="hidden mt-4 p-4 rounded-2xl text-sm sm:text-base leading-relaxed"></div>
+    </section>
+
+    <!-- 3. ÇAĞ GEÇİŞ EKRANI -->
+    <section id="transitionScreen" class="screen theme-card rounded-3xl p-6 sm:p-8 text-center">
+      <span id="transBadge" class="inline-block px-4 py-1 rounded-full text-xs font-extrabold border mb-3 bg-white/10 accent-text" style="border-color: var(--accent);">
+        Zaman Dilimi Onarıldı!
+      </span>
+      <h2 id="transTitle" class="font-display-era text-2xl sm:text-3xl font-extrabold mb-4">
+        Antik Mısır Kristalleri Hizalandı!
+      </h2>
+      <p id="transDesc" class="bg-black/20 border-l-4 p-4 rounded-xl text-left text-sm sm:text-base leading-relaxed mb-6 max-w-2xl mx-auto" style="border-color: var(--accent);"></p>
+      <button id="nextEraBtn" class="btn-era-primary w-full max-w-md mx-auto py-4 px-6 rounded-2xl font-black text-base sm:text-lg cursor-pointer">
+        🌀 Sonraki Zaman Dilimine Sıçra
+      </button>
+    </section>
+
+    <!-- 4. OYUN SONU EKRANI -->
+    <section id="endScreen" class="screen theme-card rounded-3xl p-6 sm:p-8">
+      <span id="endBadge" class="inline-block px-4 py-1 rounded-full text-xs font-extrabold border mb-3 bg-white/10 accent-text" style="border-color: var(--accent);">
+        Görev Tamamlandı
+      </span>
+      <h2 id="endTitle" class="font-display-era text-2xl sm:text-3xl font-extrabold mb-4">
+        2026 Yılına Başarıyla Döndün!
+      </h2>
+      <p id="endMessage" class="bg-black/20 border-l-4 p-4 rounded-xl text-sm sm:text-base leading-relaxed mb-6" style="border-color: var(--accent);"></p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-6">
+        <div class="bg-black/20 border rounded-2xl p-4 text-center" style="border-color: var(--border-color);">
+          <span class="block text-xs uppercase muted-text font-bold mb-1">Toplam Puan</span>
+          <div id="finalScore" class="text-2xl sm:text-3xl font-black accent-text">0</div>
+        </div>
+        <div class="bg-black/20 border rounded-2xl p-4 text-center" style="border-color: var(--border-color);">
+          <span class="block text-xs uppercase muted-text font-bold mb-1">Doğru Çözüm</span>
+          <div id="finalCorrect" class="text-2xl sm:text-3xl font-black accent-text">0 / 15</div>
+        </div>
+        <div class="bg-black/20 border rounded-2xl p-4 text-center" style="border-color: var(--border-color);">
+          <span class="block text-xs uppercase muted-text font-bold mb-1">Mühendis Unvanı</span>
+          <div id="finalRank" class="text-lg sm:text-xl font-black accent-text pt-1">Başmühendis</div>
+        </div>
+      </div>
+
+      <button id="restartGameBtn" class="btn-era-primary w-full py-4 px-6 rounded-2xl font-black text-base sm:text-lg cursor-pointer">
+        🔄 90 Soruluk Havuzdan Yeni Sorularla Tekrar Oyna
+      </button>
+    </section>
+
+    <footer class="text-center text-xs muted-text mt-4 opacity-90">
+      7. Sınıf Matematik • Türkiye Yüzyılı Maarif Modeli • MAT.7.1.5 • MAT.7.1.6 • MAT.7.1.7
+    </footer>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. OTANTİK DÖNEM STÜDYO WEB AUDIO API MÜZİK VE EFEKT MOTORU
+     *************************************************************************/
+    class AuthenticStudioAudio {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.currentEra = 'egypt';
+        this.timerId = null;
+        this.step = 0;
+        this.volume = 0.75;
+        this.masterGain = null;
+        this.compressor = null;
+        this.reverbNode = null;
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+
+        this.compressor = this.ctx.createDynamicsCompressor();
+        this.compressor.threshold.setValueAtTime(-18, this.ctx.currentTime);
+        this.compressor.knee.setValueAtTime(20, this.ctx.currentTime);
+        this.compressor.ratio.setValueAtTime(5, this.ctx.currentTime);
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = this.volume * 0.45;
+
+        this.reverbNode = this.ctx.createConvolver();
+        this.reverbNode.buffer = this.createImpulse(2.6, 2.3);
+
+        const dry = this.ctx.createGain();
+        dry.gain.value = 0.74;
+        const wet = this.ctx.createGain();
+        wet.gain.value = 0.42;
+
+        this.masterGain.connect(dry);
+        this.masterGain.connect(this.reverbNode);
+        this.reverbNode.connect(wet);
+        dry.connect(this.compressor);
+        wet.connect(this.compressor);
+        this.compressor.connect(this.ctx.destination);
+      }
+
+      createImpulse(duration, decay) {
+        const rate = this.ctx.sampleRate;
+        const len = Math.floor(rate * duration);
+        const buf = this.ctx.createBuffer(2, len, rate);
+        for (let c = 0; c < 2; c++) {
+          const d = buf.getChannelData(c);
+          for (let i = 0; i < len; i++) {
+            d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+          }
+        }
+        return buf;
+      }
+
+      setVolume(val) {
+        this.volume = val / 100;
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(this.volume * 0.45, this.ctx.currentTime, 0.05);
+        }
+      }
+
+      start(era = this.currentEra) {
+        try {
+          this.init();
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          this.currentEra = era;
+          this.stopLoop();
+          this.isPlaying = true;
+          this.step = 0;
+          this.updateUI();
+
+          const interval = era === 'egypt' ? 400 : era === 'renaissance' ? 350 : 320;
+          this.tick();
+          this.timerId = setInterval(() => this.tick(), interval);
+        } catch (e) {}
+      }
+
+      setEra(era) {
+        this.currentEra = era;
+        if (this.isPlaying) this.start(era);
+        else this.updateUI();
+      }
+
+      stopLoop() {
+        if (this.timerId) {
+          clearInterval(this.timerId);
+          this.timerId = null;
+        }
+      }
+
+      toggle() {
+        if (!this.isPlaying) this.start(this.currentEra);
+        else {
+          this.stopLoop();
+          this.isPlaying = false;
+          this.updateUI();
+        }
+      }
+
+      updateUI() {
+        const icon = document.getElementById('musicIcon');
+        const label = document.getElementById('musicLabel');
+        if (this.isPlaying) {
+          icon.textContent = '🎼';
+          const names = {
+            egypt: 'Antik Mısır (Arp & Ney)',
+            renaissance: '1505 Rönesans (Lavta & Gamba)',
+            future: '2150 Kuantum Synth'
+          };
+          label.textContent = names[this.currentEra];
+        } else {
+          icon.textContent = '🔇';
+          label.textContent = 'Stüdyo Müziği Kapalı';
+        }
+      }
+
+      playTone(freq, dur, { wave = 'triangle', cutoff = 1200, attack = 0.04, vol = 0.2 } = {}) {
+        if (!this.ctx || !this.isPlaying) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(cutoff, now);
+        filter.frequency.exponentialRampToValueAtTime(cutoff * 0.45, now + dur);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + attack);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + dur + 0.05);
+      }
+
+      playBendir(dum = true) {
+        if (!this.ctx || !this.isPlaying) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(dum ? 115 : 210, now);
+        osc.frequency.exponentialRampToValueAtTime(dum ? 48 : 95, now + 0.28);
+        gain.gain.setValueAtTime(dum ? 0.3 : 0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.34);
+      }
+
+      tick() {
+        const s = this.step % 16;
+
+        if (this.currentEra === 'egypt') {
+          const scale = [146.83, 155.56, 185.00, 196.00, 220.00, 233.08, 277.18, 293.66];
+          const harpIdx = [0, 3, 4, 7, 4, 3, 2, 0][s % 8];
+          this.playTone(scale[harpIdx], 0.85, { wave: 'triangle', cutoff: 1400, attack: 0.02, vol: 0.15 });
+
+          const neyMel = [4, null, 5, 4, 3, 2, 1, 0, 3, null, 4, 6, 7, 5, 4, 3];
+          if (neyMel[s] !== null) {
+            this.playTone(scale[neyMel[s]] * 2, 0.9, { wave: 'sine', cutoff: 950, attack: 0.12, vol: 0.16 });
+          }
+          if (s % 4 === 0) this.playBendir(true);
+          if (s % 4 === 2) this.playBendir(false);
+        } else if (this.currentEra === 'renaissance') {
+          const chords = [
+            { gamba: 98.00, lute: [196.00, 233.08, 293.66, 392.00] },
+            { gamba: 87.31, lute: [174.61, 220.00, 261.63, 349.23] },
+            { gamba: 98.00, lute: [196.00, 233.08, 293.66, 392.00] },
+            { gamba: 73.42, lute: [146.83, 185.00, 220.00, 293.66] }
+          ];
+          const c = chords[Math.floor(s / 4)];
+          const b = s % 4;
+          if (b === 0) this.playTone(c.gamba, 1.4, { wave: 'sawtooth', cutoff: 440, attack: 0.15, vol: 0.22 });
+          const pattern = [0, 2, 3, 1];
+          this.playTone(c.lute[pattern[b]], 0.55, { wave: 'triangle', cutoff: 1500, attack: 0.015, vol: 0.19 });
+        } else {
+          const pads = [
+            [110.00, 164.81, 220.00],
+            [87.31, 130.81, 174.61],
+            [65.41, 130.81, 196.00],
+            [82.41, 123.47, 164.81]
+          ];
+          const p = pads[Math.floor(s / 4)];
+          if (s % 4 === 0) p.forEach(f => this.playTone(f, 1.5, { wave: 'sawtooth', cutoff: 650, attack: 0.35, vol: 0.09 }));
+          const arp = [329.63, 493.88, 392.00, 523.25];
+          this.playTone(arp[s % 4], 0.65, { wave: 'sine', cutoff: 1200, attack: 0.04, vol: 0.14 });
+        }
+        this.step++;
+      }
+
+      playSfx(isCorrect) {
+        try {
+          if (!this.ctx) this.init();
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const now = this.ctx.currentTime;
+          if (isCorrect) {
+            const notes = [392.00, 493.88, 587.33, 783.99];
+            notes.forEach((freq, i) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = i === 3 ? 'sine' : 'triangle';
+              osc.frequency.setValueAtTime(freq, now + i * 0.075);
+              gain.gain.setValueAtTime(0.001, now + i * 0.075);
+              gain.gain.linearRampToValueAtTime(0.18, now + i * 0.075 + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.075 + 0.52);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now + i * 0.075);
+              osc.stop(now + i * 0.075 + 0.55);
+            });
+          } else {
+            const osc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(380, now);
+            osc.frequency.setValueAtTime(145, now);
+            osc.frequency.exponentialRampToValueAtTime(82, now + 0.36);
+            gain.gain.setValueAtTime(0.24, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.42);
+          }
+        } catch (e) {}
+      }
+    }
+
+    const audioEngine = new AuthenticStudioAudio();
+
+    /*************************************************************************
+     * 2. BİLİM İNSANLARI REHBERLİK PROFİLLERİ
+     *************************************************************************/
+    const SCIENTIST_MENTORS = {
+      egypt: {
+        name: "Ahmes (M.Ö. 1650 • Rhind Matematik Papirüsü Yazarı)",
+        avatar: "📜",
+        motto: "“Bütün sırları kavramak için önce birim parçanın değerini bul.”"
+      },
+      renaissance: {
+        name: "Leonardo da Vinci (1505 • Rönesans Mühendisi ve Matematikçi)",
+        avatar: "📐",
+        motto: "“Doğadaki her mekanizma sabit bir orantı ve denge yasasıyla işler.”"
+      },
+      future: {
+        name: "Ord. Prof. Dr. Cahit Arf (2150 Hologram Arşivi)",
+        avatar: "⚛️",
+        motto: "“Matematikte ezber değil, çokluklar arasındaki ters ve doğru mantığı kavramak esastır.”"
+      }
+    };
+
+    /*************************************************************************
+     * 3. 90 SORULUK DOĞRULANMIŞ HAVUZ (HER ÇAĞDA 10 KOLAY + 10 ORTA + 10 ZOR)
+     * diff: 'easy' | 'medium' | 'hard'
+     *************************************************************************/
+    function buildQuestionPools() {
+      const egypt = [
+        // --- ANTİK MISIR: 10 KOLAY (Birim Oran) ---
+        { id:'eg_e1', diff:'easy', mech:'scale', s:'egypt_scale', cap:'⚖️ TAPINAK DENGE TERAZİSİ', q:'Güneş tapınağında 4 su saati boyunca kristalde 36 birim enerji birikiyor. 1 su saatinde biriken birim enerjiyi terazide dengele.', ans:9, unit:'Birim', hint:'Birim oranı bulmak için toplam enerjiyi (36) su saati sayısına (4) böl.', exp:'36 ÷ 4 = 9 birim enerji.' },
+        { id:'eg_e2', diff:'easy', mech:'tube', s:'egypt_waterwheel', cap:'🌊 NİL SU ÇARKI TÜPÜ', q:'Nil Nehri su çarkı 6 dakikada 48 litre su aktarıyor. 1 dakikada aktarılan suyu sıvı tüpünden ayarla.', ans:8, max:20, unit:'L/dk', hint:'Toplam suyu süreye böl (48 ÷ 6).', exp:'48 ÷ 6 = 8 L/dk.' },
+        { id:'eg_e3', diff:'easy', mech:'dial', s:'egypt_sundisc', cap:'🌞 GÜNEŞ DİSKİ KADRANI', q:'9 özdeş güneş taşı toplam 108 volt güç sağlıyor. 1 taşın gücünü kadrandan seç.', ans:12, max:24, unit:'Volt', hint:'108 voltu 9 taşa eşit paylaştır (108 ÷ 9).', exp:'108 ÷ 9 = 12 volt.' },
+        { id:'eg_e4', diff:'easy', mech:'scale', s:'egypt_scale', cap:'⚖️ DİKİLİTAŞ ÖLÇÜMÜ', q:'Tapınak avlusundaki 120 cm’lik gölge 8 eş bölmeye ayrılmıştır. 1 bölmenin uzunluğu kaç cm’dir?', ans:15, unit:'cm', hint:'120 cm’yi 8 eş parçaya böl.', exp:'120 ÷ 8 = 15 cm.' },
+        { id:'eg_e5', diff:'easy', mech:'tube', s:'egypt_waterwheel', cap:'🌊 KANAL DEBİ TÜPÜ', q:'Piramit kanalı 7 dakikada 63 m³ su taşıyor. 1 dakikadaki su miktarını ayarla.', ans:9, max:20, unit:'m³/dk', hint:'63’ü 7’ye bölerek birim oranı bul.', exp:'63 ÷ 7 = 9 m³/dk.' },
+        { id:'eg_e6', diff:'easy', mech:'dial', s:'egypt_sundisc', cap:'🌞 MAKARA KADRANI', q:'Rampada 24 taş bloğa karşılık 4 makara kullanılıyor. 1 makaraya düşen taş bloğu sayısını bul.', ans:6, max:20, unit:'Taş', hint:'Taş sayısını makara sayısına böl (24 ÷ 4).', exp:'24 ÷ 4 = 6 taş bloğu.' },
+        { id:'eg_e7', diff:'easy', mech:'scale', s:'egypt_scale', cap:'⚖️ GÜNEŞ PANELİ TERAZİSİ', q:'5 güneş paneli 65 birim enerji üretiyor. 1 panelin enerjisini terazide oluştur.', ans:13, unit:'Birim', hint:'65’i 5’e bölerek birim enerjiyi bul.', exp:'65 ÷ 5 = 13 birim.' },
+        { id:'eg_e8', diff:'easy', mech:'tube', s:'egypt_waterwheel', cap:'🌊 POMPA AKIŞ TÜPÜ', q:'8 dakikada 96 litre su dolduran pompa 1 dakikada kaç litre su doldurur?', ans:12, max:20, unit:'L/dk', hint:'96 litreyi 8 dakikaya böl.', exp:'96 ÷ 8 = 12 L/dk.' },
+        { id:'eg_e9', diff:'easy', mech:'dial', s:'egypt_sundisc', cap:'🌞 KUM SAATİ KADRANI', q:'11 dakikada 121 gram kum akıtan kum saati 1 dakikada kaç gram kum akıtır?', ans:11, max:20, unit:'g/dk', hint:'121 gramı 11 dakikaya böl.', exp:'121 ÷ 11 = 11 g/dk.' },
+        { id:'eg_e10', diff:'easy', mech:'scale', s:'egypt_scale', cap:'⚖️ İŞÇİ TAŞ TERAZİSİ', q:'9 işçi bir günde 72 taş blok taşıyor. 1 işçinin taşıdığı blok sayısını göster.', ans:8, unit:'Blok', hint:'72’yi 9’a böl.', exp:'72 ÷ 9 = 8 taş blok.' },
+        // --- ANTİK MISIR: 10 ORTA (Parça-Bütün & Verilen Orandan Diğer Çokluk) ---
+        { id:'eg_m1', diff:'medium', mech:'scale', s:'egypt_scale', cap:'⚖️ ALTIN TOZU TERAZİSİ', q:'Altın tozunun kuvars kumuna oranı 3/5’tir. Haznede 25 kg kum olduğuna göre kaç kg altın tozu gerekir?', ans:15, unit:'kg', hint:'5 birim kum 25 kg ise (5 katı), 3 birim altını da 5 ile çarp.', exp:'25 ÷ 5 = 5 katı -> 3 × 5 = 15 kg altın.' },
+        { id:'eg_m2', diff:'medium', mech:'tube', s:'egypt_prism', cap:'☀️ İKSİR KARIŞIM TÜPÜ', q:'Mavi iksirin toplam karışıma oranı 2/7’dir. Toplam karışım 35 litre ise kaç litre mavi iksir vardır?', ans:10, max:24, unit:'Litre', hint:'7 katlık bütün 35 litre ise 1 kat 5 litredir. 2 katı bul.', exp:'35 ÷ 7 = 5 -> 2 × 5 = 10 litre.' },
+        { id:'eg_m3', diff:'medium', mech:'dial', s:'egypt_obelisk', cap:'🏛️ MÜREKKEP ORAN KADRANI', q:'Siyah mürekkebin suya oranı 4/9’dur. 36 gram su kullanılırsa kaç gram mürekkep gerekir?', ans:16, max:24, unit:'Gram', hint:'9 birim 36 gram ise (4 katı), 4 birimi de 4 ile çarp.', exp:'36 ÷ 9 = 4 katı -> 4 × 4 = 16 gram.' },
+        { id:'eg_m4', diff:'medium', mech:'scale', s:'egypt_scale', cap:'⚖️ AYNA IŞIN TERAZİSİ', q:'Aynadan gelen ışının kristale oranı 3/4’tür. Kristal 24 birim enerji aldığına göre aynadan gelen enerji kaç birimdir?', ans:18, unit:'Birim', hint:'4 kat 24 ise (6 katı), 3 katı 6 ile çarp.', exp:'24 ÷ 4 = 6 katı -> 3 × 6 = 18 birim.' },
+        { id:'eg_m5', diff:'medium', mech:'tube', s:'egypt_prism', cap:'☀️ SÜTUN GÖLGE TÜPÜ', q:'Tapınak sütununun gölge boyuna oranı 5/3’tür. Gölge 12 metre ise sütun boyu kaç metredir?', ans:20, max:25, unit:'Metre', hint:'3 kat 12 metre ise (4 katı), 5 katı 4 ile çarp.', exp:'12 ÷ 3 = 4 katı -> 5 × 4 = 20 metre.' },
+        { id:'eg_m6', diff:'medium', mech:'dial', s:'egypt_sundisc', cap:'🌞 SU KEMERİ KADRANI', q:'Su kemerindeki suyun kirece oranı 7/2’dir. 6 birim kireç kullanıldığında kaç birim su gerekir?', ans:21, max:25, unit:'Birim', hint:'2 birim 6 olmuş (3 katı). 7 birimi 3 ile çarp.', exp:'6 ÷ 2 = 3 katı -> 7 × 3 = 21 birim.' },
+        { id:'eg_m7', diff:'medium', mech:'scale', s:'egypt_scale', cap:'⚖️ MERCEK ORAN TERAZİSİ', q:'Bir mercekte gelen ışının çıkan ışına oranı 4/5’tir. Çıkan ışın 20 birim ise gelen ışın kaç birimdir?', ans:16, unit:'Birim', hint:'5 kat 20 ise (4 katı), 4 katı 4 ile çarp.', exp:'20 ÷ 5 = 4 katı -> 4 × 4 = 16 birim.' },
+        { id:'eg_m8', diff:'medium', mech:'tube', s:'egypt_waterwheel', cap:'🌊 TAŞ ORAN TÜPÜ', q:'Güneş halkasındaki kırmızı taşların mavi taşlara oranı 2/3’tür. 18 mavi taş varsa kaç kırmızı taş vardır?', ans:12, max:24, unit:'Taş', hint:'3 birim 18 ise (6 katı), 2 birimi 6 ile çarp.', exp:'18 ÷ 3 = 6 katı -> 2 × 6 = 12 taş.' },
+        { id:'eg_m9', diff:'medium', mech:'dial', s:'egypt_obelisk', cap:'🏛️ HİYEROGLİF KADRANI', q:'Kabartmadaki figür sayısının sütuna oranı 5/2’dir. 6 sütun varsa kaç figür vardır?', ans:15, max:24, unit:'Figür', hint:'2 birim 6 ise (3 katı), 5 birimi 3 ile çarp.', exp:'6 ÷ 2 = 3 katı -> 5 × 3 = 15 figür.' },
+        { id:'eg_m10', diff:'medium', mech:'scale', s:'egypt_scale', cap:'⚖️ PARÇA-BÜTÜN TERAZİSİ', q:'Zaman kulesi duvarındaki sarı taşların tüm taşlara oranı 3/8’dir. Toplam 40 taş varsa kaç sarı taş vardır?', ans:15, unit:'Taş', hint:'8 katlık bütün 40 taş ise 1 kat 5 taştır. 3 kat sarı taşı bul.', exp:'40 ÷ 8 = 5 -> 3 × 5 = 15 sarı taş.' },
+        // --- ANTİK MISIR: 10 ZOR (Kaynak Karşılaştırma & Gerçek Yaşam Analizi) ---
+        { id:'eg_h1', diff:'hard', mech:'tube', s:'egypt_prism', cap:'☀️ VERİMLİLİK KARŞILAŞTIRMASI', q:'A aynası 3 dakikada 21 birim, B aynası 5 dakikada 30 birim ışık yansıtıyor. Daha verimli olan aynanın 1 dakikada yansıttığı birim enerjiyi ayarla.', ans:7, max:16, unit:'Birim/dk', hint:'Her iki aynanın birim oranını (21÷3 ve 30÷5) ayrı ayrı hesaplayıp büyük olanı seç.', exp:'A: 7 birim/dk, B: 6 birim/dk -> Verimli olan 7 birim/dk.' },
+        { id:'eg_h2', diff:'hard', mech:'dial', s:'egypt_waterwheel', cap:'🌊 POMPA KARŞILAŞTIRMASI', q:'Kuzey pompası 4 dakikada 44 litre, Güney pompası 6 dakikada 78 litre su basıyor. Daha hızlı pompanın 1 dakikadaki debisini ayarla.', ans:13, max:20, unit:'L/dk', hint:'Kuzey: 44÷4, Güney: 78÷6 işlemlerini karşılaştır.', exp:'Kuzey: 11 L/dk, Güney: 13 L/dk -> Hızlı olan 13 L/dk.' },
+        { id:'eg_h3', diff:'hard', mech:'scale', s:'egypt_scale', cap:'⚖️ TOPLAMDAN PAYA ULAŞMA', q:'Bir karışımda altın ve gümüş oranı 2/3’tür. Karışımın tamamı 45 gram olduğuna göre gümüş miktarı kaç gramdır?', ans:27, unit:'Gram', hint:'Toplam 2 + 3 = 5 kat 45 gramdır. 1 katı bulup gümüşün katı olan 3 ile çarp.', exp:'45 ÷ 5 = 9 -> Gümüş: 3 × 9 = 27 gram.' },
+        { id:'eg_h4', diff:'hard', mech:'tube', s:'egypt_prism', cap:'☀️ İŞÇİ VERİMİ ANALİZİ', q:'Birinci ekip 5 saatte 40 blok, ikinci ekip 8 saatte 88 blok taşıyor. Daha verimli ekibin 1 saatte taşıdığı blok sayısını ayarla.', ans:11, max:18, unit:'Blok/sa', hint:'40÷5 ile 88÷8 değerlerini karşılaştırıp büyük olanı seç.', exp:'1. ekip: 8 blok/sa, 2. ekip: 11 blok/sa -> 11.' },
+        { id:'eg_h5', diff:'hard', mech:'dial', s:'egypt_obelisk', cap:'🏛️ FARKTAN ÇOKLUĞA', q:'İki dikilitaşın boyları oranı 2/5’tir. Aralarındaki boy farkı 18 metre ise kısa dikilitaşın boyu kaç metredir?', ans:12, max:24, unit:'Metre', hint:'Oran farkı 5 − 2 = 3 kattır. 3 kat = 18 metre ise 1 katı bulup 2 ile çarp.', exp:'18 ÷ 3 = 6 -> Kısa: 2 × 6 = 12 metre.' },
+        { id:'eg_h6', diff:'hard', mech:'scale', s:'egypt_scale', cap:'⚖️ KARIŞIM ANALİZİ', q:'Kireç ve kum oranı 3/4 olan harçtan 35 kg hazırlanıyor. Harca kaç kg kum konulmuştur?', ans:20, unit:'kg Kum', hint:'Toplam 3 + 4 = 7 kat 35 kg ise 1 kat 5 kg’dır. 4 kat kumu bul.', exp:'35 ÷ 7 = 5 -> Kum: 4 × 5 = 20 kg.' },
+        { id:'eg_h7', diff:'hard', mech:'tube', s:'egypt_waterwheel', cap:'🌊 KANAL VERİM ANALİZİ', q:'Doğu kanalı 9 dakikada 108 L, Batı kanalı 7 dakikada 105 L su taşıyor. Daha verimli kanalın dakikadaki akışını ayarla.', ans:15, max:20, unit:'L/dk', hint:'108÷9 ve 105÷7 değerlerini karşılaştır.', exp:'Doğu: 12 L/dk, Batı: 15 L/dk -> 15 L/dk.' },
+        { id:'eg_h8', diff:'hard', mech:'dial', s:'egypt_sundisc', cap:'🌞 ENERJİ FARKI KADRANI', q:'İki kristalin enerjileri oranı 3/7’dir. İkisinin toplam enerjisi 40 birim olduğuna göre büyük kristalin enerjisi kaç birimdir?', ans:28, max:32, unit:'Birim', hint:'Toplam 3 + 7 = 10 kat 40 ise 1 kat 4 birimdir. Büyük olan 7 kattır.', exp:'40 ÷ 10 = 4 -> Büyük: 7 × 4 = 28 birim.' },
+        { id:'eg_h9', diff:'hard', mech:'scale', s:'egypt_scale', cap:'⚖️ MALİYET KARŞILAŞTIRMASI', q:'A tüccarı 4 papirüsü 52 altına, B tüccarı 6 papirüsü 66 altına satıyor. Daha ucuz birim fiyata sahip tüccarın 1 papirüs fiyatını bul.', ans:11, unit:'Altın', hint:'52÷4 ve 66÷6 fiyatlarını bulup KÜÇÜK (ucuz) olanı seç.', exp:'A: 13 altın, B: 11 altın -> Ucuz olan 11 altın.' },
+        { id:'eg_h10', diff:'hard', mech:'tube', s:'egypt_prism', cap:'☀️ ZAMAN ANALİZİ', q:'A saati 4 turda 64 saniye, B saati 6 turda 108 saniye ölçüyor. 1 turu daha uzun süren saatin birim süresini ayarla.', ans:18, max:24, unit:'Saniye', hint:'64÷4 ile 108÷6 sonuçlarını karşılaştırıp büyük olanı seç.', exp:'A: 16 sn/tur, B: 18 sn/tur -> 18 saniye.' }
+      ];
+
+      const renaissance = [
+        // --- RÖNESANS 1505: 10 KOLAY (Orantı Sabiti & Temel Doğru Orantı) ---
+        { id:'ren_e1', diff:'easy', mech:'scale', s:'ren_pendulum', cap:'🕰️ SARKAÇ ORANTI SABİTİ', q:'Sarkaç 8 saniyede 24 salınım yapıyor. Orantı sabitine göre 1 saniyede kaç salınım yapar?', ans:3, unit:'Salınım', hint:'24’ü 8’e bölerek orantı sabitini (k) bul.', exp:'k = 24 ÷ 8 = 3 salınım/sn.' },
+        { id:'ren_e2', diff:'easy', mech:'gears', s:'ren_gears', cap:'⚙️ KALDIRAÇ ORANTI SABİTİ', q:'Yük/Kuvvet orantı sabiti 6’dır. 72 Newton yük için kaç birim kuvvet çarkı gerekir?', opts:[8,10,12,14], ans:12, unit:'Birim', hint:'72’yi orantı sabiti olan 6’ya böl.', exp:'72 ÷ 6 = 12 birim.' },
+        { id:'ren_e3', diff:'easy', mech:'tube', s:'ren_piston', cap:'💧 SU DEĞİRMENİ TÜPÜ', q:'Su değirmeni 9 dakikada 27 litre su pompalıyor. 6 dakikada kaç litre su pompalar?', ans:18, max:24, unit:'Litre', hint:'Önce 1 dakikada pompalanan suyu (27÷9=3) bulup 6 ile çarp.', exp:'3 × 6 = 18 litre.' },
+        { id:'ren_e4', diff:'easy', mech:'dial', s:'ren_compass', cap:'📐 ÇİZİM ORANI KADRANI', q:'5 metrelik bakır tel 45 gramdır. Aynı telin 2 metresi kaç gramdır?', ans:18, max:24, unit:'Gram', hint:'1 metre tel 45÷5 = 9 gramdır. 2 ile çarp.', exp:'9 × 2 = 18 gram.' },
+        { id:'ren_e5', diff:'easy', mech:'scale', s:'ren_foundry', cap:'⚖️ DEFTER YAPRAK TERAZİSİ', q:'4 el yazması defter toplam 96 yapraktır. 1 defter kaç yapraktır?', ans:24, unit:'Yaprak', hint:'96’yı 4’e bölerek birim yaprak sayısını bul.', exp:'96 ÷ 4 = 24 yaprak.' },
+        { id:'ren_e6', diff:'easy', mech:'tube', s:'ren_piston', cap:'💧 BASINÇ TÜPÜ', q:'4 kg ağırlık 12 bar basınç üretiyorsa 7 kg ağırlık kaç bar basınç üretir?', ans:21, max:25, unit:'Bar', hint:'1 kg ağırlık 3 bar üretir. 7 ile çarp.', exp:'3 × 7 = 21 bar.' },
+        { id:'ren_e7', diff:'easy', mech:'dial', s:'ren_pendulum', cap:'🕰️ SAAT KADRANI', q:'Saat çarkı 3 saniyede 6 derece dönüyor. 10 saniyede kaç derece döner?', ans:20, max:25, unit:'Derece', hint:'1 saniyede 2 derece dönüyor. 10 ile çarp.', exp:'2 × 10 = 20 derece.' },
+        { id:'ren_e8', diff:'easy', mech:'gears', s:'ren_gears', cap:'⚙️ ARŞİMET VİDASI', q:'Arşimet vidası 5 turda 35 litre su taşıyor. 2 turda kaç litre su taşır?', opts:[12,14,16,18], ans:14, unit:'Litre', hint:'1 turda 7 litre su taşır. 2 ile çarp.', exp:'7 × 2 = 14 litre.' },
+        { id:'ren_e9', diff:'easy', mech:'scale', s:'ren_foundry', cap:'⚖️ ALAŞIM TERAZİSİ', q:'8 kg cevherden 2 kg saf bakır çıkıyor. 68 kg cevherden kaç kg bakır çıkar?', ans:17, unit:'kg', hint:'Cevher bakırın 4 katıdır. 68’i 4’e böl.', exp:'68 ÷ 4 = 17 kg bakır.' },
+        { id:'ren_e10', diff:'easy', mech:'tube', s:'ren_piston', cap:'💧 KANDİL YAĞ TÜPÜ', q:'3 saatte 4,5 litre yağ tüketen kandil 12 saatte kaç litre tüketir?', ans:18, max:24, unit:'Litre', hint:'12 saat, 3 saatin 4 katıdır. 4,5 × 4 işlemini yap.', exp:'4,5 × 4 = 18 litre.' },
+        // --- RÖNESANS 1505: 10 ORTA (Ölçek, Karışım & Çok Adımlı Doğru Orantı) ---
+        { id:'ren_m1', diff:'medium', mech:'dial', s:'ren_compass', cap:'📐 DA VİNCİ ÖLÇEK KADRANI', q:'1/50 ölçekli çizimde 16 cm görünen 800 cm’lik piston, 1/40 ölçekli yeni planda kaç cm çizilir?', ans:20, max:30, unit:'cm', hint:'Gerçek uzunluk 800 cm’yi yeni ölçek paydası 40’a böl.', exp:'800 ÷ 40 = 20 cm.' },
+        { id:'ren_m2', diff:'medium', mech:'tube', s:'ren_piston', cap:'💧 HİDROLİK YAĞ PRESİ', q:'Hidrolik değirmen 6 dakikada 15 litre yağ basıyor. 35 litre yağ için kaç dakika çalışmalıdır?', ans:14, max:24, unit:'Dakika', hint:'6/15 oranını 2/5 sadeleştir. 35 = 5×7 -> 2×7.', exp:'2 × 7 = 14 dakika.' },
+        { id:'ren_m3', diff:'medium', mech:'scale', s:'ren_foundry', cap:'⚖️ BRONZ ALAŞIM TERAZİSİ', q:'7 birim bakıra 2 birim çinko eritiliyor. 63 gram bakıra kaç gram çinko eklenir?', ans:18, unit:'Gram', hint:'63, 7’nin 9 katıdır. 2’yi 9 ile çarp.', exp:'2 × 9 = 18 gram çinko.' },
+        { id:'ren_m4', diff:'medium', mech:'dial', s:'ren_compass', cap:'📐 HARİTA ÖLÇEĞİ', q:'Haritada 3 cm olan yol gerçekte 45 km’dir. Gerçekte 300 km olan yol haritada kaç cm’dir?', ans:20, max:25, unit:'cm', hint:'1 cm = 15 km. 300’ü 15’e böl.', exp:'300 ÷ 15 = 20 cm.' },
+        { id:'ren_m5', diff:'medium', mech:'tube', s:'ren_piston', cap:'💧 FRESK BOYA KARIŞIMI', q:'5 ölçek kirece 3 ölçek boya katılıyor. 30 ölçek kirece kaç ölçek boya katılır?', ans:18, max:24, unit:'Ölçek', hint:'30, 5’in 6 katıdır. 3’ü 6 ile çarp.', exp:'3 × 6 = 18 ölçek.' },
+        { id:'ren_m6', diff:'medium', mech:'scale', s:'ren_foundry', cap:'⚖️ GÜMÜŞ-BAKIR MADALYON', q:'Gümüşün bakıra oranı 3/4’tür. 20 gram bakır kullanılırsa kaç gram gümüş gerekir?', ans:15, unit:'Gram', hint:'4 kat 20 ise 1 kat 5’tir. 3 katı bul.', exp:'3 × 5 = 15 gram gümüş.' },
+        { id:'ren_m7', diff:'medium', mech:'dial', s:'ren_compass', cap:'📐 ÜÇGEN ORANTISI', q:'Üçgenin kenarları 2, 3 ve 4 ile doğru orantılıdır. En kısa kenar 8 cm ise en uzun kenar kaç cm’dir?', ans:16, max:24, unit:'cm', hint:'2 kat 8 ise 1 kat 4’tür. En uzun kenar 4 kattır.', exp:'4 × 4 = 16 cm.' },
+        { id:'ren_m8', diff:'medium', mech:'tube', s:'ren_piston', cap:'💧 SU SAATİ YÜKSEKLİK TÜPÜ', q:'4 dakikada 6 cm yükselen su, 14 dakikada kaç cm yükselir?', ans:21, max:25, unit:'cm', hint:'4/6 = 2/3. 14 = 2×7 -> 3×7.', exp:'3 × 7 = 21 cm.' },
+        { id:'ren_m9', diff:'medium', mech:'scale', s:'ren_pendulum', cap:'🕰️ METRONOM TERAZİSİ', q:'Müzik metronomu 10 saniyede 15 vuruş yapıyor. 14 saniyede kaç vuruş yapar?', ans:21, unit:'Vuruş', hint:'10/15 = 2/3. 14 = 2×7 -> 3×7.', exp:'3 × 7 = 21 vuruş.' },
+        { id:'ren_m10', diff:'medium', mech:'dial', s:'ren_compass', cap:'📐 ALTIN ORAN KADRANI', q:'Dikdörtgenin en/boy oranı 5/8’dir. Uzun kenar 24 cm ise kısa kenar kaç cm’dir?', ans:15, max:24, unit:'cm', hint:'8 kat 24 ise 1 kat 3’tür. 5 katı bul.', exp:'5 × 3 = 15 cm.' },
+        // --- RÖNESANS 1505: 10 ZOR (Dişli & Bileşik Mekanik Problemler) ---
+        { id:'ren_h1', diff:'hard', mech:'gears', s:'ren_gears', cap:'⚙️ ANA VE ŞARJ ÇARKI', q:'Ana çark 4 tur döndüğünde şarj çarkı 14 tur dönüyor. Şarj çarkının 49 tur dönmesi için ana çark kaç tur dönmelidir?', opts:[12,14,16,18], ans:14, unit:'Tur', hint:'4/14 = 2/7. 49 = 7×7 olduğuna göre 2×7 işlemini yap.', exp:'2 × 7 = 14 tur.' },
+        { id:'ren_h2', diff:'hard', mech:'gears', s:'ren_foundry', cap:'🔥 BRONZ DÖKÜM ÇARKI', q:'5 bronz çark 65 gram kalayla dökülüyor. 156 gram kalayla kaç çark dökülür?', opts:[10,11,12,14], ans:12, unit:'Çark', hint:'1 çark = 65÷5 = 13 gram. 156÷13 işlemini yap.', exp:'156 ÷ 13 = 12 çark.' },
+        { id:'ren_h3', diff:'hard', mech:'gears', s:'ren_gears', cap:'⚙️ ORANTI SABİTİ DİŞLİSİ', q:'Doğru orantılı (x,y) ikilileri (3,12), (5,20) ve (9,?) şeklindedir. Eksik diş sayısını seç.', opts:[27,32,36,45], ans:36, unit:'Diş', hint:'y = 4x olduğuna göre x = 9 için y kaç olur?', exp:'9 × 4 = 36 diş.' },
+        { id:'ren_h4', diff:'hard', mech:'gears', s:'ren_gears', cap:'⚙️ ATÖLYE ÇARK ORANTISI', q:'A çarkı 3 tur döndüğünde B çarkı 8 tur dönüyor. A çarkı 15 tur döndüğünde B çarkı kaç tur döner?', opts:[30,35,40,45], ans:40, unit:'Tur', hint:'15, 3’ün 5 katıdır. 8’i 5 ile çarp.', exp:'8 × 5 = 40 tur.' },
+        { id:'ren_h5', diff:'hard', mech:'gears', s:'ren_gears', cap:'⚙️ ÇARK HIZ ORANTISI', q:'Büyük çark 6 turda küçük çarka 15 tur attırıyor. Büyük çark 10 tur dönerse küçük çark kaç tur döner?', opts:[20,24,25,30], ans:25, unit:'Tur', hint:'6/15 = 2/5. 10 = 2×5 -> 5×5.', exp:'5 × 5 = 25 tur.' },
+        { id:'ren_h6', diff:'hard', mech:'gears', s:'ren_gears', cap:'⚙️ MEKANİK VİNÇ ÇARKI', q:'Vinç 7 turda yükü 28 cm kaldırıyor. Yükü 64 cm kaldırmak için kaç tur gerekir?', opts:[14,15,16,18], ans:16, unit:'Tur', hint:'1 tur = 4 cm. 64÷4 işlemini yap.', exp:'64 ÷ 4 = 16 tur.' },
+        { id:'ren_h7', diff:'hard', mech:'gears', s:'ren_gears', cap:'⚙️ SAYAÇ ÇARKI ORANTISI', q:'Doğru orantılı sayaç sisteminde ana çark 12 turda 20 sinyal üretiyor. 18 turda kaç sinyal üretir?', opts:[25,28,30,36], ans:30, unit:'Sinyal', hint:'12/20 = 3/5. 18 = 3×6 -> 5×6.', exp:'5 × 6 = 30 sinyal.' },
+        { id:'ren_h8', diff:'hard', mech:'tube', s:'ren_piston', cap:'💧 ÇİFT ADIMLI PİSTON', q:'Doğru orantılı iki çokluktan x = 6 iken y = 15’tir. x = 8 iken y kaç olur?', ans:20, max:25, unit:'Birim', hint:'6/15 = 2/5. 8 = 2×4 -> 5×4.', exp:'5 × 4 = 20.' },
+        { id:'ren_h9', diff:'hard', mech:'dial', s:'ren_compass', cap:'📐 MİMARİ KEMER KADRANI', q:'Bir kemerde genişlik/yükseklik oranı 4/3’tür. Genişlik 28 m ise yükseklik kaç m’dir?', ans:21, max:25, unit:'Metre', hint:'4 kat 28 ise 1 kat 7’dir. 3 katı bul.', exp:'3 × 7 = 21 metre.' },
+        { id:'ren_h10', diff:'hard', mech:'scale', s:'ren_pendulum', cap:'🕰️ ZAMAN KULESİ TERAZİSİ', q:'Kuledeki 12 saniyede 18 derece dönen çark, 16 saniyede kaç derece döner?', ans:24, unit:'Derece', hint:'12/18 = 2/3. 16 = 2×8 -> 3×8.', exp:'3 × 8 = 24 derece.' }
+      ];
+
+      const future = [
+        // --- 2150 GELECEK: 10 KOLAY (Temel Ters Orantı & Hız-Zaman) ---
+        { id:'fut_e1', diff:'easy', mech:'matrix', s:'fut_wormhole', cap:'🌌 SOLUCAN DELİĞİ PORTALI', q:'Zaman tüneli koordinatları 12 saniyede hesaplanıyor. İşlemci hızı 2 katına çıkarsa süre kaç saniyeye iner?', ans:6, unit:'sn', hint:'Hız ile zaman ters orantılıdır; hız 2 katına çıkarsa süre yarıya iner.', exp:'12 ÷ 2 = 6 saniye.' },
+        { id:'fut_e2', diff:'easy', mech:'matrix', s:'fut_wormhole', cap:'🌌 IŞINLANMA HIZI', q:'Hız 4 katına çıkarılırsa 32 saniye süren sıçrama kaç saniyeye düşer?', ans:8, unit:'sn', hint:'32 saniyeyi 4’e böl.', exp:'32 ÷ 4 = 8 saniye.' },
+        { id:'fut_e3', diff:'easy', mech:'scale', s:'fut_robots', cap:'⚖️ PLAZMA BASINÇ-HACİM', q:'Ters orantılı P × V = 240 eşitliğinde hacim V = 16 ise basınç P kaçtır?', ans:15, unit:'Birim', hint:'Çarpım sabit: 240 ÷ 16 işlemini yap.', exp:'240 ÷ 16 = 15.' },
+        { id:'fut_e4', diff:'easy', mech:'scale', s:'fut_robots', cap:'⚖️ ENERJİ DAĞITIMI', q:'Ters orantılı x = 18 iken y = 10’dur. x = 12 iken y kaç olur?', ans:15, unit:'Birim', hint:'Sabit çarpım k = 18 × 10 = 180. 180’i 12’ye böl.', exp:'180 ÷ 12 = 15.' },
+        { id:'fut_e5', diff:'easy', mech:'scale', s:'fut_robots', cap:'⚖️ GÜNEŞ YELKENİ', q:'Ters orantılı a = 24 iken b = 5’tir. a = 15 iken b kaç olur?', ans:8, unit:'Birim', hint:'k = 24 × 5 = 120. 120’yi 15’e böl.', exp:'120 ÷ 15 = 8.' },
+        { id:'fut_e6', diff:'easy', mech:'dial', s:'fut_shield', cap:'🛡️ YÖRÜNGE MEKİĞİ', q:'Mekik 800 km/sa hızla 9 saatte aldığı yolu 600 km/sa hızla kaç saatte alır?', ans:12, max:20, unit:'Saat', hint:'Ters orantı: (800 × 9) ÷ 600.', exp:'7200 ÷ 600 = 12 saat.' },
+        { id:'fut_e7', diff:'easy', mech:'gears', s:'fut_turbine', cap:'🌀 TERS ORANTI ÇARKI', q:'40 dişli çark 9 tur döndüğünde 30 dişli çark kaç tur döner?', opts:[9,12,15,18], ans:12, unit:'Tur', hint:'Diş sayısı azalan çark daha çok döner: (40 × 9) ÷ 30.', exp:'360 ÷ 30 = 12 tur.' },
+        { id:'fut_e8', diff:'easy', mech:'tube', s:'fut_capsules', cap:'🧪 YAKIT REAKTÖRÜ', q:'Yakıt deposu 4 motora 25 saat yetiyor. 5 motora kaç saat yeter?', ans:20, max:25, unit:'Saat', hint:'Motor sayısı artınca süre kısalır: (4 × 25) ÷ 5.', exp:'100 ÷ 5 = 20 saat.' },
+        { id:'fut_e9', diff:'easy', mech:'dial', s:'fut_shield', cap:'🛡️ HOLOGRAM YAZICI', q:'20 lazer yazıcı haritayı 9 saniyede üretiyor. 15 yazıcı kaç saniyede üretir?', ans:12, max:20, unit:'sn', hint:'(20 × 9) ÷ 15 işlemini yap.', exp:'180 ÷ 15 = 12 saniye.' },
+        { id:'fut_e10', diff:'easy', mech:'matrix', s:'fut_wormhole', cap:'🌌 KUANTUM VERİ HATTI', q:'6 fiber hat arşivi 10 saniyede yüklüyor. 5 hat kaç saniyede yükler?', ans:12, unit:'sn', hint:'(6 × 10) ÷ 5 işlemini yap.', exp:'60 ÷ 5 = 12 saniye.' },
+        // --- 2150 GELECEK: 10 ORTA (Robot/Jeneratör Değişimi & Erzak) ---
+        { id:'fut_m1', diff:'medium', mech:'matrix', s:'fut_robots', cap:'🤖 SOĞUTMA ROBOTLARI', q:'6 robot çekirdeği 16 dakikada soğutuyor. 2 robot arızalanırsa kalan 4 robot kaç dakikada soğutur?', ans:24, unit:'dk', hint:'Kalan 4 robot için ters orantı: (6 × 16) ÷ 4.', exp:'96 ÷ 4 = 24 dakika.' },
+        { id:'fut_m2', diff:'medium', mech:'dial', s:'fut_shield', cap:'🛡️ LAZER JENERATÖRLERİ', q:'9 jeneratör kalkanı 20 saniyede şarj ediyor. 12 saniyede şarj için kaç jeneratör gerekir?', ans:15, max:24, unit:'Jeneratör', hint:'(9 × 20) ÷ 12 işlemini yap.', exp:'180 ÷ 12 = 15 jeneratör.' },
+        { id:'fut_m3', diff:'medium', mech:'tube', s:'fut_capsules', cap:'🧪 OKSİJEN KAPSÜLLERİ', q:'12 mühendise 30 gün yeten oksijen, 6 mühendis daha katılırsa (18 kişi) kaç gün yeter?', ans:20, max:25, unit:'Gün', hint:'Toplam kişi 18 oldu. (12 × 30) ÷ 18.', exp:'360 ÷ 18 = 20 gün.' },
+        { id:'fut_m4', diff:'medium', mech:'gears', s:'fut_turbine', cap:'🌀 NANOBOT ONARIMI', q:'8 nanobot devreyi 15 saatte onarıyor. 10 saatte onarmak için kaç nanobot gerekir?', opts:[10,12,14,16], ans:12, unit:'Nanobot', hint:'(8 × 15) ÷ 10 işlemini yap.', exp:'120 ÷ 10 = 12 nanobot.' },
+        { id:'fut_m5', diff:'medium', mech:'dial', s:'fut_shield', cap:'🛡️ LAZER KULELERİ', q:'10 lazer kulesi kalkanı 18 dakikada dolduruyor. 4 kule bakıma alınırsa kalan 6 kule kaç dakikada doldurur?', ans:30, max:35, unit:'dk', hint:'Kalan kule sayısı 6: (10 × 18) ÷ 6.', exp:'180 ÷ 6 = 30 dakika.' },
+        { id:'fut_m6', diff:'medium', mech:'tube', s:'fut_capsules', cap:'🧪 SOĞUTMA POMPALARI', q:'14 pompa havuzu 12 saatte boşaltıyor. 8 saatte boşaltmak için kaç pompa gerekir?', ans:21, max:25, unit:'Pompa', hint:'(14 × 12) ÷ 8 işlemini yap.', exp:'168 ÷ 8 = 21 pompa.' },
+        { id:'fut_m7', diff:'medium', mech:'scale', s:'fut_robots', cap:'⚖️ DRONE FİLOSU', q:'15 drone enerji tarlasını 8 günde kuruyor. 6 günde kurmak için kaç drone gerekir?', ans:20, unit:'Drone', hint:'(15 × 8) ÷ 6 işlemini yap.', exp:'120 ÷ 6 = 20 drone.' },
+        { id:'fut_m8', diff:'medium', mech:'dial', s:'fut_shield', cap:'🛡️ BESİN KAPSÜLLERİ', q:'16 araştırmacıya 21 gün yeten besin, 12 araştırmacıya kaç gün yeter?', ans:28, max:32, unit:'Gün', hint:'(16 × 21) ÷ 12 işlemini yap.', exp:'336 ÷ 12 = 28 gün.' },
+        { id:'fut_m9', diff:'medium', mech:'tube', s:'fut_capsules', cap:'🧪 HİDROJEN HÜCRESİ', q:'8 yakıt hücresi mekiğe 27 saat enerji veriyor. 12 hücre kaç saatte tüketir?', ans:18, max:24, unit:'Saat', hint:'(8 × 27) ÷ 12 işlemini yap.', exp:'216 ÷ 12 = 18 saat.' },
+        { id:'fut_m10', diff:'medium', mech:'matrix', s:'fut_wormhole', cap:'🌌 ŞİFRE ÇÖZME', q:'9 kuantum çekirdeği şifreyi 14 saniyede çözüyor. 7 çekirdek kaç saniyede çözer?', ans:18, unit:'sn', hint:'(9 × 14) ÷ 7 işlemini yap.', exp:'126 ÷ 7 = 18 saniye.' },
+        // --- 2150 GELECEK: 10 ZOR (Doğru ve Ters Orantı Ayrımı & Analiz) ---
+        { id:'fut_h1', diff:'hard', mech:'gears', s:'fut_turbine', cap:'🌀 MANYETİK TÜRBİN ANALİZİ', q:'Birbirine bağlı iki türbinden büyüğünün 45, küçüğünün 15 dişi vardır. Büyük 8 tur dönerse küçük kaç tur döner?', opts:[16,20,24,30], ans:24, unit:'Tur', hint:'Diş ve tur sayısı TERS orantılıdır: (45 × 8) ÷ 15.', exp:'360 ÷ 15 = 24 tur.' },
+        { id:'fut_h2', diff:'hard', mech:'gears', s:'fut_turbine', cap:'🌀 ROTOR DEVİR ANALİZİ', q:'36 dişli rotor 10 tur döndüğünde bağlı olduğu 24 dişli rotor kaç tur döner?', opts:[12,15,18,20], ans:15, unit:'Tur', hint:'Ters orantı: (36 × 10) ÷ 24.', exp:'360 ÷ 24 = 15 tur.' },
+        { id:'fut_h3', diff:'hard', mech:'gears', s:'fut_turbine', cap:'🌀 KUANTUM DİŞLİ SETİ', q:'50 dişli ana çark 6 tur döndüğünde 20 dişli hız çarkı kaç tur döner?', opts:[12,15,18,25], ans:15, unit:'Tur', hint:'Ters orantı: (50 × 6) ÷ 20.', exp:'300 ÷ 20 = 15 tur.' },
+        { id:'fut_h4', diff:'hard', mech:'tube', s:'fut_capsules', cap:'🧪 TAHLİYE VANASI', q:'6 tahliye vanası tankı 28 dakikada boşaltıyor. 8 vana kaç dakikada boşaltır?', ans:21, max:25, unit:'dk', hint:'Vana artarsa süre kısalır (ters orantı): (6 × 28) ÷ 8.', exp:'168 ÷ 8 = 21 dakika.' },
+        { id:'fut_h5', diff:'hard', mech:'matrix', s:'fut_wormhole', cap:'🌌 MODÜL MONTAJI', q:'11 robot bir modülü 12 dakikada birleştiriyor. 6 robot aynı modülü kaç dakikada birleştirir?', ans:22, unit:'dk', hint:'Ters orantı: (11 × 12) ÷ 6.', exp:'132 ÷ 6 = 22 dakika.' },
+        { id:'fut_h6', diff:'hard', mech:'scale', s:'fut_robots', cap:'⚖️ UYDU TARAMASI', q:'18 uydu vericisi taramayı 10 dakikada bitiriyor. 15 uydu aynı taramayı kaç dakikada bitirir?', ans:12, unit:'dk', hint:'Ters orantı: (18 × 10) ÷ 15.', exp:'180 ÷ 15 = 12 dakika.' },
+        { id:'fut_h7', diff:'hard', mech:'dial', s:'fut_shield', cap:'🛡️ DOĞRU MU TERS Mİ?', q:'Aynı güçteki 12 türbin enerjiyi 15 saatte depoluyor. 10 türbin kaç saatte depolar?', ans:18, max:24, unit:'Saat', hint:'Türbin azalırsa süre uzar (ters orantı): (12 × 15) ÷ 10.', exp:'180 ÷ 10 = 18 saat.' },
+        { id:'fut_h8', diff:'hard', mech:'gears', s:'fut_turbine', cap:'🌀 MANYETİK ÇARK', q:'28 dişli çark 15 tur döndüğünde 35 dişli çark kaç tur döner?', opts:[10,12,14,16], ans:12, unit:'Tur', hint:'Ters orantı: (28 × 15) ÷ 35.', exp:'420 ÷ 35 = 12 tur.' },
+        { id:'fut_h9', diff:'hard', mech:'tube', s:'fut_capsules', cap:'🧪 SOĞUTUCU DENGE', q:'16 soğutma hücresi çekirdeği 15 dakikada dengeliyor. 20 hücre kaç dakikada dengeler?', ans:12, max:20, unit:'dk', hint:'Ters orantı: (16 × 15) ÷ 20.', exp:'240 ÷ 20 = 12 dakika.' },
+        { id:'fut_h10', diff:'hard', mech:'matrix', s:'fut_wormhole', cap:'🌌 2026 DÖNÜŞ PORTALI', q:'7 kuantum jeneratörü zaman portalını 24 saniyede açıyor. 8 jeneratör portalı kaç saniyede açar?', ans:21, unit:'sn', hint:'Ters orantı: (7 × 24) ÷ 8.', exp:'168 ÷ 8 = 21 saniye.' }
+      ];
+
+      return { egypt, renaissance, future };
+    }
+
+    const QUESTION_POOLS = buildQuestionPools();
+
+    /*************************************************************************
+     * 4. CANLI HTML5 CANVAS SAHNE ANİMASYONU MOTORU
+     *************************************************************************/
+    class SceneAnimator {
+      constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.sceneType = 'egypt_prism';
+        this.progress = 0.4;
+        this.activated = false;
+        this.time = 0;
+        this.rafId = null;
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      }
+
+      resize() {
+        if (!this.canvas) return;
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = rect.width * dpr;
+        this.canvas.height = rect.height * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.w = rect.width;
+        this.h = rect.height;
+      }
+
+      setScene(sceneType, progress = 0.4, activated = false) {
+        this.sceneType = sceneType;
+        this.progress = progress;
+        this.activated = activated;
+        this.resize();
+        if (!this.rafId) this.loop();
+      }
+
+      updateState(progress, activated) {
+        this.progress = progress;
+        this.activated = activated;
+      }
+
+      loop() {
+        this.time += 0.035;
+        this.draw();
+        this.rafId = requestAnimationFrame(() => this.loop());
+      }
+
+      drawGear(x, y, outerR, innerR, teeth, angle, fill, stroke) {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        for (let i = 0; i < teeth; i++) {
+          const a1 = (i / teeth) * Math.PI * 2;
+          const a2 = ((i + 0.35) / teeth) * Math.PI * 2;
+          const a3 = ((i + 0.5) / teeth) * Math.PI * 2;
+          const a4 = ((i + 0.85) / teeth) * Math.PI * 2;
+          ctx.lineTo(Math.cos(a1) * innerR, Math.sin(a1) * innerR);
+          ctx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+          ctx.lineTo(Math.cos(a3) * outerR, Math.sin(a3) * outerR);
+          ctx.lineTo(Math.cos(a4) * innerR, Math.sin(a4) * innerR);
+        }
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2;
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, innerR * 0.4, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      draw() {
+        const ctx = this.ctx;
+        const w = this.w || 600;
+        const h = this.h || 170;
+        const t = this.time;
+        const act = this.activated;
+        const p = Math.max(0.05, Math.min(1, this.progress));
+
+        ctx.clearRect(0, 0, w, h);
+
+        if (this.sceneType.startsWith('egypt')) {
+          ctx.fillStyle = '#92400e';
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.16, h * 0.84);
+          ctx.lineTo(w * 0.32, h * 0.22);
+          ctx.lineTo(w * 0.48, h * 0.84);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(w * 0.12, h * 0.22, 13 + Math.sin(t * 2) * 2, 0, Math.PI * 2); ctx.fill();
+
+          ctx.strokeStyle = act ? '#10b981' : '#38bdf8';
+          ctx.lineWidth = act ? 4 : 2 + p * 2;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.12, h * 0.22);
+          ctx.lineTo(w * 0.32, h * 0.22);
+          ctx.lineTo(w * 0.72, h * 0.5);
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(w * 0.72, h * 0.5);
+          ctx.rotate(t * (act ? 2.5 : 0.6 + p));
+          ctx.strokeStyle = act ? '#10b981' : '#f59e0b';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.stroke();
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            ctx.beginPath(); ctx.moveTo(Math.cos(a) * 18, Math.sin(a) * 18); ctx.lineTo(Math.cos(a) * 35, Math.sin(a) * 35); ctx.stroke();
+          }
+          ctx.restore();
+        } else if (this.sceneType.startsWith('ren')) {
+          const spd = act ? t * 2.4 : t * (0.3 + p * 0.9);
+          this.drawGear(w * 0.3, h * 0.5, 40, 31, 12, spd, 'rgba(217,119,6,0.35)', '#fbbf24');
+          this.drawGear(w * 0.46, h * 0.5, 30, 22, 9, -spd * 1.33, act ? 'rgba(16,185,129,0.45)' : 'rgba(136,19,55,0.4)', '#fed7aa');
+          this.drawGear(w * 0.6, h * 0.5, 22, 16, 8, spd * 1.5, 'rgba(180,83,9,0.35)', '#fbbf24');
+
+          const ang = Math.sin(t * (act ? 3.2 : 1.8)) * 0.45;
+          const px = w * 0.8, py = h * 0.16;
+          ctx.strokeStyle = '#fed7aa';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.sin(ang) * 75, py + Math.cos(ang) * 75); ctx.stroke();
+          ctx.fillStyle = act ? '#10b981' : '#f59e0b';
+          ctx.beginPath(); ctx.arc(px + Math.sin(ang) * 75, py + Math.cos(ang) * 75, 12, 0, Math.PI * 2); ctx.fill();
+        } else {
+          const cx = w * 0.5, cy = h * 0.5;
+          const coreR = act ? 26 : 30 + Math.sin(t * 6) * 4;
+          ctx.fillStyle = act ? 'rgba(6, 182, 212, 0.25)' : 'rgba(239, 68, 68, 0.25)';
+          ctx.beginPath(); ctx.arc(cx, cy, coreR + 18, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = act ? '#06b6d4' : '#ef4444';
+          ctx.beginPath(); ctx.arc(cx, cy, coreR, 0, Math.PI * 2); ctx.fill();
+
+          const bots = [[w * 0.22, h * 0.28], [w * 0.78, h * 0.28], [w * 0.22, h * 0.72], [w * 0.78, h * 0.72]];
+          bots.forEach(([bx, by]) => {
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(bx - 14, by - 12, 28, 24);
+            ctx.strokeStyle = act ? '#22d3ee' : 'rgba(168, 85, 247, 0.65)';
+            ctx.lineWidth = act ? 3.5 : 1.5 + p * 1.5;
+            ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(cx, cy); ctx.stroke();
+          });
+        }
+      }
+    }
+
+    const sceneAnimator = new SceneAnimator('sceneCanvas');
+
+    /*************************************************************************
+     * 5. OYUN DURUMU, 2 KOLAY -> 2 ORTA -> 1 ZOR SEÇİM VE 5 MEKANİK
+     *************************************************************************/
+    const ERA_CONFIG = [
+      {
+        id: 'egypt',
+        name: 'Antik Mısır (M.Ö. 2500)',
+        outcomeText: 'Türkiye Yüzyılı Maarif Modeli • MAT.7.1.5 Oran ve Birim Oran',
+        badge: '1. Çağ Tamamlandı • Antik Mısır',
+        transTitle: 'Güneş Kristalleri Maksimum Enerjiye Ulaştı!',
+        transDesc: 'Matematikçi Ahmes’in rehberliğinde birim oran, parça-bütün ve kaynak karşılaştırma görevlerini tamamladın. Zaman girdabı seni 1505 yılına, Leonardo da Vinci’nin Rönesans atölyesine taşıyor!'
+      },
+      {
+        id: 'renaissance',
+        name: 'Rönesans Dönemi (1505)',
+        outcomeText: 'Türkiye Yüzyılı Maarif Modeli • MAT.7.1.6 Doğru Orantı ve Orantı Sabiti',
+        badge: '2. Çağ Tamamlandı • Rönesans',
+        transTitle: 'Da Vinci Dişli ve Sarkaç Mekanizması Çalışıyor!',
+        transDesc: 'Orantı sabiti, ölçek ve mekanik dişli hesaplarınla makinenin aksamını onardın. Son durak: 2150 yılının kuantum laboratuvarı!'
+      },
+      {
+        id: 'future',
+        name: 'Gelecek (2150 Yılı)',
+        outcomeText: 'Türkiye Yüzyılı Maarif Modeli • MAT.7.1.7 Ters Orantı ve Gerçek Yaşam Analizi',
+        badge: 'Tüm Çağlar Onarıldı • 2026 Dönüşü',
+        transTitle: 'Solucan Deliği Portalı Açıldı!',
+        transDesc: 'Ord. Prof. Dr. Cahit Arf arşivindeki mantıksal analizlerle ters orantı problemlerini çözdün ve 2026 zaman tünelini açtın!'
+      }
+    ];
+
+    let state = {
+      eraIndex: 0,
+      questionIndex: 0,
+      currentQuestions: [],
+      usedQuestionIds: [],
+      showAutoHint: false,
+      lastAnswerCorrect: true,
+      energy: 3,
+      repairPercent: 0,
+      score: 0,
+      totalCorrect: 0,
+      userAnswer: null,
+      isAnswered: false
+    };
+
+    function shuffleArr(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // KESİN OLARAK 2 KOLAY -> 2 ORTA -> 1 ZOR SORU SEÇİMİ
+    function pickGradedQuestions(eraId) {
+      const pool = QUESTION_POOLS[eraId];
+      const easy = shuffleArr(pool.filter(q => q.diff === 'easy')).slice(0, 2);
+      const medium = shuffleArr(pool.filter(q => q.diff === 'medium')).slice(0, 2);
+      const hard = shuffleArr(pool.filter(q => q.diff === 'hard')).slice(0, 1);
+      return [...easy, ...medium, ...hard];
+    }
+
+    // YANLIŞ CEVAPTA AYNI ÇAĞ VE AYNI ZORLUKTAN FARKLI SORU GETİR
+    function pickReplacementQuestion(eraId, targetDiff) {
+      const pool = QUESTION_POOLS[eraId].filter(q => q.diff === targetDiff);
+      const unused = pool.filter(q => !state.usedQuestionIds.includes(q.id));
+      const source = unused.length > 0 ? unused : pool;
+      const picked = source[Math.floor(Math.random() * source.length)];
+      state.usedQuestionIds.push(picked.id);
+      return picked;
+    }
+
+    function switchScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function startNewGame() {
+      state = {
+        eraIndex: 0,
+        questionIndex: 0,
+        currentQuestions: [],
+        usedQuestionIds: [],
+        showAutoHint: false,
+        lastAnswerCorrect: true,
+        energy: 3,
+        repairPercent: 0,
+        score: 0,
+        totalCorrect: 0,
+        userAnswer: null,
+        isAnswered: false
+      };
+      audioEngine.start('egypt');
+      loadEra(0);
+    }
+
+    function loadEra(idx) {
+      state.eraIndex = idx;
+      state.questionIndex = 0;
+      state.energy = 3;
+      state.repairPercent = 0;
+      state.showAutoHint = false;
+      const era = ERA_CONFIG[idx];
+      document.body.className = `era-${era.id}`;
+      audioEngine.setEra(era.id);
+
+      state.currentQuestions = pickGradedQuestions(era.id);
+      state.usedQuestionIds = state.currentQuestions.map(q => q.id);
+
+      switchScreen('gameScreen');
+      renderQuestion();
+    }
+
+    function updateHUD() {
+      const era = ERA_CONFIG[state.eraIndex];
+      document.getElementById('hudEraName').textContent = era.name;
+      document.getElementById('hudQuestionCount').textContent = `Görev ${state.questionIndex + 1} / 5`;
+      document.getElementById('hudRepairText').textContent = `%${state.repairPercent}`;
+      document.getElementById('hudRepairBar').style.width = `${state.repairPercent}%`;
+      document.getElementById('hudScore').textContent = `${state.score} P`;
+
+      let cellsHtml = '';
+      for (let i = 0; i < 3; i++) {
+        cellsHtml += `<span class="${i < state.energy ? '' : 'opacity-20 grayscale'}">⚡</span>`;
+      }
+      document.getElementById('hudEnergy').innerHTML = cellsHtml;
+    }
+
+    function renderQuestion() {
+      const q = state.currentQuestions[state.questionIndex];
+      const era = ERA_CONFIG[state.eraIndex];
+      state.isAnswered = false;
+      updateHUD();
+
+      document.getElementById('sceneCaption').textContent = q.cap;
+      document.getElementById('missionOutcomeTag').textContent = era.outcomeText;
+      document.getElementById('questionText').textContent = q.q;
+
+      // Zorluk Rozetini Güncelle
+      const diffBadge = document.getElementById('difficultyBadge');
+      diffBadge.className = 'px-3 py-0.5 rounded-full text-xs font-black uppercase tracking-wider ';
+      if (q.diff === 'easy') {
+        diffBadge.classList.add('diff-badge-easy');
+        diffBadge.textContent = 'Kolay Seviye';
+      } else if (q.diff === 'medium') {
+        diffBadge.classList.add('diff-badge-medium');
+        diffBadge.textContent = 'Orta Seviye';
+      } else {
+        diffBadge.classList.add('diff-badge-hard');
+        diffBadge.textContent = 'Zor Seviye';
+      }
+
+      // Yanlış cevaptan sonra gelen yeni görevde otomatik bilim insanı ipucu kutusu
+      const hintBox = document.getElementById('hintBox');
+      if (state.showAutoHint) {
+        const mentor = SCIENTIST_MENTORS[era.id];
+        hintBox.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="text-3xl p-2 rounded-xl bg-white/10 border" style="border-color: var(--accent);">${mentor.avatar}</div>
+            <div>
+              <div class="font-extrabold accent-text text-sm">${mentor.name}</div>
+              <div class="italic text-xs muted-text mb-1.5">${mentor.motto}</div>
+              <div><strong>Otomatik Stratejik İpucu (Yeni Görev):</strong> ${q.hint}</div>
+            </div>
+          </div>
+        `;
+        hintBox.classList.remove('hidden');
+      } else {
+        hintBox.classList.add('hidden');
+        hintBox.innerHTML = '';
+      }
+
+      const feedbackBox = document.getElementById('feedbackBox');
+      feedbackBox.className = 'hidden mt-4 p-4 rounded-2xl text-sm sm:text-base leading-relaxed';
+      feedbackBox.innerHTML = '';
+
+      document.getElementById('submitAnswerBtn').classList.remove('hidden');
+      document.getElementById('nextQuestionBtn').classList.add('hidden');
+
+      const zone = document.getElementById('interactiveZone');
+      sceneAnimator.setScene(q.s, 0.35, false);
+
+      // MEKANİK 1: TAPINAK AĞIRLIK TERAZİSİ
+      if (q.mech === 'scale') {
+        state.userAnswer = 0;
+        const weights = [1, 2, 5, 10];
+        zone.innerHTML = `
+          <div class="flex flex-col items-center gap-3">
+            <div class="text-xs sm:text-sm font-bold muted-text">Kefeye taş ağırlıklar ekleyip çıkararak hedef değeri oluştur:</div>
+            <div class="flex items-center gap-4">
+              <div class="px-6 py-2.5 rounded-2xl bg-black/30 border-2 font-black text-2xl accent-text" style="border-color: var(--accent);">
+                <span id="scaleVal">0</span> <span class="text-sm font-bold">${q.unit}</span>
+              </div>
+              <button type="button" id="scaleClearBtn" class="px-3 py-2 rounded-xl text-xs font-extrabold border bg-white/10 hover:bg-rose-500/30 cursor-pointer" style="border-color: var(--border-color);">Sıfırla</button>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2.5">
+              ${weights.map(w => `
+                <div class="flex items-center rounded-xl overflow-hidden border" style="border-color: var(--accent);">
+                  <button type="button" class="w-add px-3 py-2 font-black text-sm bg-white/15 hover:opacity-85 cursor-pointer" data-w="${w}">+${w}</button>
+                  <button type="button" class="w-sub px-2.5 py-2 font-black text-sm bg-black/25 hover:bg-rose-500/30 cursor-pointer" data-w="${w}">−${w}</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        const updateScale = (delta) => {
+          if (state.isAnswered) return;
+          state.userAnswer = Math.max(0, Math.min(60, state.userAnswer + delta));
+          document.getElementById('scaleVal').textContent = state.userAnswer;
+          sceneAnimator.updateState(Math.min(1, state.userAnswer / Math.max(1, q.ans)), false);
+        };
+        zone.querySelectorAll('.w-add').forEach(b => b.addEventListener('click', () => updateScale(Number(b.dataset.w))));
+        zone.querySelectorAll('.w-sub').forEach(b => b.addEventListener('click', () => updateScale(-Number(b.dataset.w))));
+        document.getElementById('scaleClearBtn').addEventListener('click', () => updateScale(-state.userAnswer));
+      }
+      // MEKANİK 2: DÖNER GÜNEŞ KADRANI
+      else if (q.mech === 'dial') {
+        const maxVal = q.max || 30;
+        const startVal = Math.floor(maxVal / 2);
+        state.userAnswer = startVal;
+        zone.innerHTML = `
+          <div class="flex flex-col items-center gap-3">
+            <div class="text-xs sm:text-sm font-bold muted-text">Güneş kadranını çevirerek hedef değere hizala:</div>
+            <div class="relative w-28 h-28 rounded-full border-4 flex items-center justify-center bg-black/30 shadow-inner" style="border-color: var(--accent);">
+              <div id="dialNeedle" class="w-1 h-11 rounded-full origin-bottom absolute bottom-1/2" style="background: var(--accent-light); transform: rotate(${(startVal / maxVal) * 300 - 150}deg);"></div>
+              <div class="w-4 h-4 rounded-full z-10" style="background: var(--accent);"></div>
+            </div>
+            <div class="w-full max-w-sm flex items-center gap-3">
+              <button type="button" id="dialDecBtn" class="px-3 py-1.5 rounded-xl border font-black bg-white/10 cursor-pointer" style="border-color: var(--accent);">−</button>
+              <input type="range" id="dialSlider" min="1" max="${maxVal}" value="${startVal}" class="flex-1 h-2.5 cursor-pointer accent-amber-500" />
+              <button type="button" id="dialIncBtn" class="px-3 py-1.5 rounded-xl border font-black bg-white/10 cursor-pointer" style="border-color: var(--accent);">+</button>
+            </div>
+            <div class="px-5 py-1.5 rounded-xl bg-black/30 border font-black text-xl accent-text" style="border-color: var(--border-color);">
+              <span id="dialVal">${startVal}</span> <span class="text-xs font-bold">${q.unit}</span>
+            </div>
+          </div>
+        `;
+        const syncDial = (val) => {
+          if (state.isAnswered) return;
+          const clamped = Math.max(1, Math.min(maxVal, Number(val)));
+          state.userAnswer = clamped;
+          document.getElementById('dialSlider').value = clamped;
+          document.getElementById('dialVal').textContent = clamped;
+          document.getElementById('dialNeedle').style.transform = `rotate(${(clamped / maxVal) * 300 - 150}deg)`;
+          sceneAnimator.updateState(clamped / maxVal, false);
+        };
+        document.getElementById('dialSlider').addEventListener('input', (e) => syncDial(e.target.value));
+        document.getElementById('dialDecBtn').addEventListener('click', () => syncDial(state.userAnswer - 1));
+        document.getElementById('dialIncBtn').addEventListener('click', () => syncDial(state.userAnswer + 1));
+      }
+      // MEKANİK 3: DA VİNCİ DİŞLİ MONTAJI
+      else if (q.mech === 'gears') {
+        state.userAnswer = null;
+        const opts = q.opts || [10, 12, 14, 16];
+        zone.innerHTML = `
+          <div class="flex flex-col items-center gap-3">
+            <div class="text-xs sm:text-sm font-bold muted-text">Mekanizmayı dengeleyecek doğru dişli çarkı seçip yuvaya tak:</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-lg">
+              ${opts.map(g => `
+                <button type="button" class="gear-option rounded-2xl p-3 flex flex-col items-center justify-center gap-1 cursor-pointer" data-val="${g}">
+                  <span class="text-3xl">⚙️</span>
+                  <span class="font-black text-lg accent-text">${g}</span>
+                  <span class="text-[11px] muted-text font-bold">${q.unit}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        zone.querySelectorAll('.gear-option').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (state.isAnswered) return;
+            zone.querySelectorAll('.gear-option').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            state.userAnswer = Number(btn.dataset.val);
+            sceneAnimator.updateState(0.75, false);
+          });
+        });
+      }
+      // MEKANİK 4: HİDROLİK SIVI TÜPÜ
+      else if (q.mech === 'tube') {
+        const maxVal = q.max || 25;
+        const startVal = Math.max(1, Math.floor(maxVal / 2));
+        state.userAnswer = startVal;
+        const pct = Math.round((startVal / maxVal) * 100);
+        zone.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+            <div class="tube-track" id="tubeTrack">
+              <div class="tube-fill" id="tubeFill" style="height: ${pct}%;"></div>
+            </div>
+            <div class="flex flex-col items-center sm:items-start gap-2.5">
+              <div class="text-xs sm:text-sm font-bold muted-text">Sıvı seviyesini ayarlamak için tüpe dokun veya sürgüyü kaydır:</div>
+              <input type="range" id="tubeSlider" min="1" max="${maxVal}" value="${startVal}" class="w-48 h-2.5 cursor-pointer accent-amber-500" />
+              <div class="px-5 py-2 rounded-xl bg-black/30 border font-black text-2xl accent-text" style="border-color: var(--accent);">
+                <span id="tubeVal">${startVal}</span> <span class="text-xs font-bold">${q.unit}</span>
+              </div>
+            </div>
+          </div>
+        `;
+        const updateTube = (val) => {
+          if (state.isAnswered) return;
+          const clamped = Math.max(1, Math.min(maxVal, Number(val)));
+          state.userAnswer = clamped;
+          document.getElementById('tubeSlider').value = clamped;
+          document.getElementById('tubeVal').textContent = clamped;
+          document.getElementById('tubeFill').style.height = `${(clamped / maxVal) * 100}%`;
+          sceneAnimator.updateState(clamped / maxVal, false);
+        };
+        document.getElementById('tubeSlider').addEventListener('input', (e) => updateTube(e.target.value));
+        const track = document.getElementById('tubeTrack');
+        const handlePointer = (clientY) => {
+          const rect = track.getBoundingClientRect();
+          const ratio = 1 - Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+          updateTube(Math.round(ratio * maxVal));
+        };
+        track.addEventListener('click', (e) => handlePointer(e.clientY));
+        track.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches[0]) handlePointer(e.touches[0].clientY);
+        }, { passive: true });
+      }
+      // MEKANİK 5: KUANTUM ENERJİ MATRİSİ / SAYISAL TERMİNALİ
+      else {
+        state.userAnswer = '';
+        zone.innerHTML = `
+          <div class="flex flex-col items-center gap-3">
+            <div class="text-xs sm:text-sm font-bold muted-text">Kuantum sayısal terminalinden hesapladığın değeri gir:</div>
+            <div class="px-6 py-2.5 rounded-2xl bg-slate-950 border-2 border-cyan-400 text-cyan-300 font-mono text-2xl font-black tracking-widest min-w-[180px] text-center">
+              <span id="termVal">_</span> <span class="text-xs font-bold opacity-80">${q.unit}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              ${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" class="q-cell w-14 h-11 rounded-xl font-black text-lg text-cyan-100 cursor-pointer" data-key="${n}">${n}</button>`).join('')}
+              <button type="button" class="q-cell w-14 h-11 rounded-xl font-black text-sm text-rose-300 cursor-pointer" data-key="C">SİL</button>
+              <button type="button" class="q-cell w-14 h-11 rounded-xl font-black text-lg text-cyan-100 cursor-pointer" data-key="0">0</button>
+              <button type="button" class="q-cell w-14 h-11 rounded-xl font-black text-sm text-amber-300 cursor-pointer" data-key="B">⌫</button>
+            </div>
+          </div>
+        `;
+        zone.querySelectorAll('.q-cell').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (state.isAnswered) return;
+            const k = btn.dataset.key;
+            if (k === 'C') state.userAnswer = '';
+            else if (k === 'B') state.userAnswer = String(state.userAnswer).slice(0, -1);
+            else if (String(state.userAnswer).length < 3) state.userAnswer = String(state.userAnswer) + k;
+            document.getElementById('termVal').textContent = state.userAnswer === '' ? '_' : state.userAnswer;
+            sceneAnimator.updateState(state.userAnswer ? 0.7 : 0.3, false);
+          });
+        });
+      }
+    }
+
+    // Cevabı Kontrol Et
+    document.getElementById('submitAnswerBtn').addEventListener('click', () => {
+      if (state.isAnswered) return;
+      const q = state.currentQuestions[state.questionIndex];
+      const feedbackBox = document.getElementById('feedbackBox');
+
+      if (state.userAnswer === null || state.userAnswer === '') {
+        feedbackBox.className = 'mt-4 p-3.5 rounded-xl bg-amber-500/20 border border-amber-400 text-sm font-bold';
+        feedbackBox.textContent = '⚠️ Lütfen sistemi çalıştırmadan önce bir ayar yap veya seçim gerçekleştir!';
+        return;
+      }
+
+      state.isAnswered = true;
+      const isCorrect = Number(state.userAnswer) === q.ans;
+      state.lastAnswerCorrect = isCorrect;
+      audioEngine.playSfx(isCorrect);
+
+      if (isCorrect) {
+        state.repairPercent += 20;
+        state.score += 20;
+        state.totalCorrect += 1;
+        state.showAutoHint = false;
+        updateHUD();
+        sceneAnimator.updateState(1, true);
+
+        feedbackBox.className = 'mt-4 p-4 rounded-2xl bg-emerald-600/25 border-2 border-emerald-500 text-sm sm:text-base leading-relaxed';
+        feedbackBox.innerHTML = `<strong>✅ Doğru Kalibrasyon (+20 Puan • %${state.repairPercent} Tamir):</strong><br/>Harika! ${q.exp}`;
+      } else {
+        state.energy -= 1;
+        state.showAutoHint = true;
+        updateHUD();
+        const gameCard = document.getElementById('gameScreen');
+        gameCard.classList.remove('shake-anim');
+        void gameCard.offsetWidth;
+        gameCard.classList.add('shake-anim');
+
+        feedbackBox.className = 'mt-4 p-4 rounded-2xl bg-rose-600/25 border-2 border-rose-500 text-sm sm:text-base leading-relaxed';
+        feedbackBox.innerHTML = `<strong>❌ Hatalı Ayar (1 Enerji Hücresi Tükendi • Doğru Değer: ${q.ans} ${q.unit}):</strong><br/>Çözüm mantığı: ${q.exp}<br/><span class="text-xs opacity-90 block mt-1.5">🔄 Aynı aşama ve aynı zorluktan farklı bir yeni görev ile bilim insanı ipucu hazırlanıyor...</span>`;
+      }
+
+      document.getElementById('submitAnswerBtn').classList.add('hidden');
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      nextBtn.classList.remove('hidden');
+
+      if (state.energy <= 0) {
+        nextBtn.textContent = '⚠️ Enerji Tükendi • Sonucu Gör';
+      } else if (!isCorrect) {
+        nextBtn.textContent = '🔄 Yeni Göreve Geç (Bilim İnsanı İpucuyla)';
+      } else if (state.questionIndex === 4) {
+        nextBtn.textContent = state.eraIndex < 2 ? '🌀 Çağ Tamamlandı • İlerle' : '🏆 2026 Yılına Dönüşü Başlat';
+      } else {
+        nextBtn.textContent = '➡️ Sonraki Göreve Geç';
+      }
+    });
+
+    // Sonraki Görev / Yeni Görev / Çağ Geçişi
+    document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+      if (state.energy <= 0) {
+        showEndScreen(false);
+        return;
+      }
+
+      if (!state.lastAnswerCorrect) {
+        const era = ERA_CONFIG[state.eraIndex];
+        const currentDiff = state.currentQuestions[state.questionIndex].diff;
+        state.currentQuestions[state.questionIndex] = pickReplacementQuestion(era.id, currentDiff);
+        renderQuestion();
+        return;
+      }
+
+      if (state.questionIndex < 4) {
+        state.questionIndex += 1;
+        renderQuestion();
+      } else if (state.eraIndex < 2) {
+        const completed = ERA_CONFIG[state.eraIndex];
+        document.getElementById('transBadge').textContent = completed.badge;
+        document.getElementById('transTitle').textContent = completed.transTitle;
+        document.getElementById('transDesc').textContent = completed.transDesc;
+        switchScreen('transitionScreen');
+      } else {
+        showEndScreen(true);
+      }
+    });
+
+    document.getElementById('nextEraBtn').addEventListener('click', () => {
+      loadEra(state.eraIndex + 1);
+    });
+
+    function showEndScreen(isVictory) {
+      switchScreen('endScreen');
+      const badge = document.getElementById('endBadge');
+      const title = document.getElementById('endTitle');
+      const msg = document.getElementById('endMessage');
+
+      document.getElementById('finalScore').textContent = `${state.score} P`;
+      document.getElementById('finalCorrect').textContent = `${state.totalCorrect} / 15`;
+
+      let rank = 'Çırak Zaman Teknisyeni';
+      if (state.score >= 260) rank = 'Efsanevi Kuantum Başmühendisi';
+      else if (state.score >= 200) rank = 'Kıdemli Orantı Mühendisi';
+      else if (state.score >= 120) rank = 'Zaman Yolcusu Uzmanı';
+      document.getElementById('finalRank').textContent = rank;
+
+      if (isVictory) {
+        badge.textContent = '🎉 Görev Başarıyla Tamamlandı!';
+        title.textContent = '2026 Yılına Başarıyla Geri Döndün!';
+        msg.textContent = 'Tebrikler Zaman Mühendisi! Ahmes, Leonardo da Vinci ve Ord. Prof. Dr. Cahit Arf’ın rehberliğinde üç çağın oran ve orantı problemlerini çözerek zaman makinesini eksiksiz onardın.';
+      } else {
+        badge.textContent = '⚡ Enerji Hücreleri Tükendi';
+        title.textContent = 'Zaman Kırılması Yaşandı!';
+        msg.textContent = 'Enerji hücrelerin tükendiği için zaman makinesi geçici olarak kilitlendi. 90 soruluk geniş havuzdan yeni görevlerle tekrar deneyebilirsin!';
+      }
+    }
+
+    document.getElementById('startGameBtn').addEventListener('click', startNewGame);
+    document.getElementById('restartGameBtn').addEventListener('click', startNewGame);
+    document.getElementById('toggleMusicBtn').addEventListener('click', () => audioEngine.toggle());
+    document.getElementById('volumeSlider').addEventListener('input', (e) => audioEngine.setVolume(e.target.value));
+  </script>
+</body>
+</html>
